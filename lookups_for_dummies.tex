@@ -1,0 +1,817 @@
+% Lookup Arguments for Dummies
+% A self-contained 16:9 Beamer talk. All diagrams are editable TikZ.
+%
+% Presentation: compile this file twice with pdfLaTeX, or run
+%   latexmk -pdf lookup_verifiable_execution.tex
+% Handout: uncomment the next definition for one page per numbered frame.
+% \def\SeminarHandout{1}
+% The 20 frames contain 55 minutes of speaker notes, leaving 5 minutes for Q&A.
+% Notes are hidden by default. See the notes option below to display them.
+\ifdefined\SeminarHandout
+\PassOptionsToClass{handout}{beamer}
+\fi
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usefonttheme[onlymath]{serif}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeameroption{hide notes}
+% For a presenter PDF, replace the preceding line with the following two:
+% \usepackage{pgfpages}
+% \setbeameroption{show notes on second screen=right}
+
+\title{Lookup Arguments for Dummies}
+\author{Jonathan Bootle and Sikhar Patranabis}
+\institute{Foundations of Cryptography, IBM Research}
+\date{}
+\hypersetup{pdftitle={Lookup Arguments for Dummies},
+	pdfdisplaydoctitle=true}
+
+% Shared typography and colors. Teal marks selected or authenticated data.
+\definecolor{Ink}{HTML}{122D3C}
+\definecolor{Slate}{HTML}{425C69}
+\definecolor{Muted}{HTML}{536B75}
+\definecolor{Rule}{HTML}{CDD8D9}
+\definecolor{Mist}{HTML}{EDF2F2}
+\definecolor{Teal}{HTML}{086862}
+\definecolor{Ice}{HTML}{E1F2EC}
+\definecolor{Mint}{HTML}{84DEC6}
+\definecolor{Clay}{HTML}{963F30}
+\definecolor{Peach}{HTML}{FAEAE5}
+\definecolor{Gold}{HTML}{785713}
+\definecolor{Sand}{HTML}{F6EFD8}
+\definecolor{Blue}{HTML}{375C89}
+\definecolor{Sky}{HTML}{E5EDF7}
+\setbeamercolor{normal text}{fg=Ink,bg=white}
+\newcommand{\deckfont}[2]{\fontsize{#1pt}{#2pt}\selectfont}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\mem}{\mathsf{RAM}}
+\newcommand{\paperref}[2]{\href{https://eprint.iacr.org/#1}{#2}}
+\newcommand{\joltbook}{\href{https://jolt.a16zcrypto.com/how/architecture/architecture.html}{Jolt Book, architecture}}
+\newcommand{\refgap}{\hspace{1.15em}}
+
+\tikzset{
+	every node/.style={inner sep=0pt,outer sep=0pt,text=Ink,
+		font=\sffamily\deckfont{12}{15}},
+	leftlabel/.style={anchor=west,align=left},
+	medium/.style={font=\sffamily\bfseries\deckfont{14}{16}},
+	big/.style={font=\sffamily\bfseries\deckfont{18}{21}},
+	smalltype/.style={font=\sffamily\deckfont{10}{12}},
+	lab/.style={font=\sffamily\bfseries\deckfont{10}{12},text=Slate},
+	code/.style={font=\ttfamily\deckfont{13}{16}},
+	edge/.style={draw=Slate,line width=.8pt,-{Stealth[length=2.3mm,width=1.6mm]}},
+	activeedge/.style={edge,draw=Teal,line width=1.25pt},
+	wire/.style={draw=Slate,line width=.8pt},
+	hair/.style={draw=Rule,line width=.55pt},
+	gate/.style={circle,draw=Teal,fill=Ice,line width=1pt,minimum size=8.5mm,
+		font=\deckfont{18}{19}},
+	cell/.style={draw=Rule,fill=white,minimum height=7.5mm,minimum width=15mm},
+	chosen/.style={draw=Teal,fill=Ice,text=Teal,line width=1pt},
+}
+
+% Page coordinates are in cm measured from the lower-left corner (16 x 9).
+% Absolute positions keep diagram elements fixed across progressive reveals.
+\newenvironment{pagepicture}
+{\begin{tikzpicture}[remember picture,overlay]
+		\begin{scope}[shift={(current page.south west)},x=1cm,y=1cm]}
+		{\end{scope}\end{tikzpicture}}
+\newenvironment{slidepicture}[1]
+{\begin{pagepicture}
+		\node[leftlabel,font=\sffamily\bfseries\deckfont{22}{25}]
+		at (.80,8.02) {\insertframetitle};
+		\draw[hair] (.82,.66) -- (15.18,.66);
+		\node[leftlabel,text=Muted,font=\sffamily\deckfont{7.2}{8.6}]
+		at (.82,.34) {#1};
+		\node[anchor=east,text=Muted,font=\sffamily\deckfont{8}{9}]
+		at (15.18,.34) {\insertframenumber\,/\,\inserttotalframenumber};}
+	{\end{pagepicture}}
+
+% A small illustration of a clock. Place it with a surrounding scope.
+\newcommand{\clockface}{%
+	\draw[draw=Teal,fill=Ice,line width=.9pt] (0,0) circle (.34);
+	\draw[draw=Teal,line width=1.05pt,line cap=round] (0,.21)--(0,0)--(.17,-.08);}
+
+% Reuse the identical program layout when returning to the execution trace.
+\newcommand{\tracehead}[1]{%
+	\node[leftlabel,lab] at (1.15,6.18) {PC};
+	\node[leftlabel,lab] at (3.31,6.18) {RISC-V instruction};
+	\node[leftlabel,lab] at (9.37,6.18) {#1};
+	\draw[hair] (1.05,5.85)--(14.97,5.85);}
+\newcommand{\tracerow}[4]{%
+	\node[leftlabel,code,text=Slate] at (1.15,#1) {#2};
+	\node[leftlabel,code] at (3.31,#1) {#3};
+	\node[leftlabel] at (9.37,#1) {#4};}
+
+\begin{document}
+	\section{From SNARKs to lookups}
+	
+	% 01 -------------------------------------------------------------------
+	\begin{frame}[plain]{Lookup Arguments for Dummies}
+		\begin{pagepicture}
+			\fill[Ink] (0,0) rectangle (16,9);
+			\node[leftlabel,text=white,font=\sffamily\bfseries\deckfont{27}{32}]
+			at (.90,5.86) {Lookup Arguments\\for Dummies};
+			\node[leftlabel,text=white,font=\sffamily\bfseries\deckfont{14}{17}]
+			at (.94,1.88) {\insertauthor};
+			\node[leftlabel,text=Mint] at (.94,1.24) {\insertinstitute};
+			\draw[white!32!Ink,line width=.65pt] (9.86,2.15)--(9.86,6.95);
+			\node[lab,text=white] at (11.19,6.70) {Queries};
+			\node[lab,text=white] at (14.30,6.70) {Table};
+			% Two queries can use the same row of the fixed table.
+			\foreach \querynode/\yy in {first/5.75,second/4.51}{
+				\node[draw=Mint!75!Ink,text=white,minimum width=1.09cm,
+				minimum height=.66cm,medium] (\querynode) at (11.19,\yy) {5};
+			}
+			\draw[white!48!Ink,line width=.65pt] (13.55,3.28) rectangle (15.05,6.24);
+			\foreach \yy in {4.02,4.76,5.50}
+			\draw[white!38!Ink,line width=.55pt] (13.55,\yy)--(15.05,\yy);
+			\filldraw[fill=Mint,draw=Mint] (13.55,4.76) rectangle (15.05,5.50);
+			\foreach \tableentry/\yy in {2/5.87,7/4.39,23/3.65}
+			\node[text=white] at (14.30,\yy) {\tableentry};
+			\node[medium,text=Ink] at (14.30,5.13) {5};
+			\draw[edge,draw=Mint,line width=.95pt]
+			(first.east) to[out=0,in=167] (13.52,5.24);
+			\draw[edge,draw=Mint,line width=.95pt]
+			(second.east) to[out=0,in=193] (13.52,5.02);
+		\end{pagepicture}
+		\note{1 minute. Both queries ask for 5. The same table row witnesses both
+			memberships. Ask how a prover could certify an entire batch if the verifier
+			sees only a commitment to the queries and a digest of the table. Return to
+			this table for the four-query example on slide 4.}
+	\end{frame}
+	
+	% 02 -------------------------------------------------------------------
+	\begin{frame}{What does a SNARK prove?}
+		\begin{slidepicture}{\href{https://z.cash/learn/what-are-zk-snarks/}{Zcash, zk-SNARKs}\refgap
+				\href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{Ethereum, validity rollups}}
+			\node[font=\deckfont{18}{21}] at (8,6.65)
+			{\(\exists\,w \quad R(x,w)=1\)};
+			\node[big] at (3.35,4.98) {Prover};
+			\node[big] at (12.65,4.98) {Verifier};
+			\draw[activeedge] (4.70,5.00)--(11.08,5.00);
+			\node[fill=white,inner xsep=3mm,text=Teal] at (7.90,5.00) {one short proof \(\pi\)};
+			\node[smalltype,align=center,text=Muted] at (3.35,4.22) {public input \(x\)\\and witness \(w\)};
+			\node[smalltype,align=center,text=Muted] at (12.65,4.22) {public input \(x\)\\and verification key};
+			\node[text=Teal,medium] at (8,2.66) {Succinct Non-interactive Argument of Knowledge};
+			\node[text=Slate] at (8,1.65) {Deployed in shielded payments and blockchain validity rollups.};
+		\end{slidepicture}
+		\note{3 minutes. The verifier checks one message. Completeness lets an honest
+			prover convince it. Knowledge soundness associates an accepting prover with
+			a witness, up to the security error. Succinct verification is measured against
+			the computation, with time for public input included. Zero knowledge adds
+			witness privacy. Zcash illustrates privacy. A rollup illustrates verifying a
+			batch through one proof.}
+	\end{frame}
+	
+	% 03 -------------------------------------------------------------------
+	\begin{frame}{What does a SNARK see?}
+		\begin{slidepicture}{\href{https://zcash.github.io/halo2/concepts/arithmetization.html}{Halo 2 Book, arithmetization}}
+			\node[lab,leftlabel] at (1.05,6.78) {Arithmetic over a finite field};
+			\foreach \name/\yy in {a/5.78,b/4.58,c/3.07}
+			\node[medium] at (1.32,\yy) {\(\name\)};
+			\node[gate] (mul) at (3.76,5.18) {\(\times\)};
+			\node[gate] (add) at (5.82,3.70) {\(+\)};
+			\draw[edge] (1.67,5.78)--(mul.155);
+			\draw[edge] (1.67,4.58)--(mul.205);
+			\draw[edge] (mul.east)--(4.70,5.18)--(add.125);
+			\node[smalltype,text=Teal] at (4.65,5.56) {\(t\)};
+			\draw[edge] (1.67,3.07)--(4.70,3.07)--(add.215);
+			\draw[activeedge] (add.east)--(7.10,3.70);
+			\node[medium,text=Teal] at (7.39,3.70) {\(y\)};
+			\draw[hair] (7.94,2.75)--(7.94,6.68);
+			\node[lab,leftlabel] at (8.75,6.66) {R1CS};
+			\node[leftlabel] at (8.75,5.92) {\(a\cdot b=t,\qquad 1\cdot(t+c)=y\)};
+			\node[lab,leftlabel] at (8.75,4.94) {A Plonkish multiplication row};
+			\foreach \xx/\val in {9.28/a,10.46/b,11.64/t}
+			\node[cell,minimum width=1.18cm] at (\xx,4.17) {\(\val\)};
+			\node[leftlabel,smalltype,text=Teal] at (12.64,4.17) {\(ab-t=0\)};
+			\node[medium,text=Teal] at (8,1.72) {Machine integers also need range and overflow constraints.};
+		\end{slidepicture}
+		\note{2 minutes. R1CS expresses products of linear forms. A Plonkish
+			arithmetization uses gate constraints on witness columns and wiring between
+			rows. Show the same intermediate value appearing twice. Arithmetic in a
+			prime field wraps modulo the field characteristic. Unsigned word arithmetic
+			wraps modulo a power of two, so the encoding must account for that difference.}
+	\end{frame}
+	
+	% 04 -------------------------------------------------------------------
+	\begin{frame}{What does a lookup prove?}
+		\begin{slidepicture}{\paperref{2020/315}{Gabizon and Williamson, Plookup}\refgap
+				\paperref{2023/1217}{Arun et al., Jolt}}
+			\node[lab] at (4.02,6.89) {Transaction amounts \(Q\)};
+			\node[lab] at (11.98,6.89) {Allowed amounts \(T\)};
+			\foreach \idx/\q/\t/\yy in {1/5/2/5.95,2/23/5/4.95,3/7/7/3.95,4/5/23/2.95}{
+				\node[cell,minimum width=2.22cm] (q\idx) at (4.02,\yy) {\(\q\)};
+				\node[cell,minimum width=2.22cm] (t\idx) at (11.98,\yy) {\(\t\)};
+			}
+			\only<2->{%
+				\draw[edge] (q2.east) to[out=0,in=175] (t4.west);
+				\draw[edge] (q3.east)--(t3.west);
+				\draw[activeedge] (q1.east) to[out=0,in=173] (t2.175);
+				\draw[activeedge] (q4.east) to[out=0,in=185] (t2.185);
+				\node[cell,chosen,minimum width=2.22cm] at (4.02,5.95) {\(5\)};
+				\node[cell,chosen,minimum width=2.22cm] at (4.02,2.95) {\(5\)};
+				\node[cell,chosen,minimum width=2.22cm] at (11.98,4.95) {\(5\)};
+			}
+			\node[font=\deckfont{16}{19},text=Teal] at (8,1.56)
+			{\(\displaystyle \forall\,i\in[k]\quad \exists\,j\in[N]\quad Q_i=T_j\)};
+		\end{slidepicture}
+		\note{3 minutes. This is a toy admissibility rule. A succinct non-interactive
+			argument of knowledge for membership of every committed query is a specialized
+			SNARK for the lookup relation. Ask where
+			the second occurrence of 5 can go. Reveal that it may use the same table row.
+			The vector can contain repetitions. Later the same four amounts will serve
+			as the Merkle leaves, multiplexer inputs, and LogUp example.}
+	\end{frame}
+	
+	% 05 -------------------------------------------------------------------
+	\begin{frame}{Two sizes and two clocks}
+		\begin{slidepicture}{\paperref{2022/621}{Caulk}\refgap
+				\paperref{2022/1763}{cq}\refgap\paperref{2026/2581}{Basumata et al., polynomial preprocessing}}
+			\begin{scope}[shift={(1.42,6.52)}]\clockface\end{scope}
+			\begin{scope}[shift={(8.77,6.52)}]\clockface\end{scope}
+			\node[leftlabel,medium] at (2.02,6.52) {Once per table};
+			\node[leftlabel,medium] at (9.37,6.52) {Once per batch};
+			\draw[hair] (7.96,2.84)--(7.96,6.85);
+			\foreach \v/\yy in {t_1/5.38,t_2/4.80,\vdots/4.22,t_N/3.64}
+			\node[cell,minimum height=5.8mm,minimum width=15mm] at (1.80,\yy) {\(\v\)};
+			\node[leftlabel] at (3.05,4.94) {\(N\) table rows};
+			\node[leftlabel,smalltype,text=Muted] at (3.05,4.16)
+			{Prepare a table index\\and a verifier digest.};
+			\foreach \v/\xx in {q_1/9.18,q_2/10.32,\cdots/11.46,q_k/12.60}
+			\node[cell,chosen,minimum width=1.14cm] at (\xx,5.07) {\(\v\)};
+			\node[leftlabel] at (8.67,4.04) {\(k\) queries, with \(k\ll N\)};
+			\node[leftlabel,smalltype,text=Muted] at (8.67,3.32)
+			{Online prover target \(\;k\,\polylog N\)};
+			\draw[hair] (1.05,2.62)--(14.95,2.62);
+			\node[medium,text=Teal] at (8,1.99) {Target for a committed batch};
+			\node at (8,1.29) {Polylogarithmic proof size and verifier work in \(N\) and \(k\).};
+		\end{slidepicture}
+		\note{3 minutes. Distinguish security setup from processing a specific table.
+			Think of a fixed table that is reused for many jobs. The prover prepares data
+			for subsequent batches. The verifier retains an authenticated digest. An
+			explicit list of \(k\) public queries already takes \(\Omega(k)\) time to read. The
+			succinct verifier instead receives a short commitment and checks that its
+			contents satisfy the lookup relation. With public inputs, add their read cost.}
+	\end{frame}
+	
+	% 06 -------------------------------------------------------------------
+	\begin{frame}{Why look up an operation?}
+		\begin{slidepicture}{\paperref{2020/315}{Plookup}\refgap\paperref{2023/1217}{Jolt}}
+			\node[lab] at (4.06,6.80) {Bit decomposition};
+			\node[lab] at (11.65,6.80) {A row in the XOR table};
+			\foreach \yy/\word/\a/\b/\c/\d in
+			{5.90/13/1/1/0/1,5.12/10/1/0/1/0,4.13/7/0/1/1/1}{
+				\node[anchor=east,text=Muted] at (2.38,\yy) {\(\word\)};
+				\foreach \xx/\bit in {3.13/\a,3.94/\b,4.75/\c,5.56/\d}
+				\node[cell,minimum width=.77cm,minimum height=.65cm] at (\xx,\yy) {\(\bit\)};
+			}
+			\draw[wire] (2.73,4.65)--(5.93,4.65);
+			\draw[activeedge] (6.35,5.09)--(8.51,5.09);
+			\foreach \xx/\hdr/\val in {9.77/a/13,11.63/b/10,13.49/{a\oplus b}/7}{
+				\node[smalltype,text=Muted] at (\xx,5.82) {\(\hdr\)};
+				\node[cell,chosen,minimum width=1.85cm] at (\xx,5.04) {\(\val\)};
+			}
+			\node[smalltype,text=Muted] at (11.63,4.10) {Prove that the operand--result triple occurs.};
+			\only<2->{%
+				\draw[hair] (1.10,3.20)--(14.90,3.20);
+				\node[leftlabel,lab] at (1.20,2.53) {A 16-bit range check};
+				\node[leftlabel] at (1.20,1.72) {\(x=x_0+256x_1\)};
+				\node[leftlabel,text=Teal] at (6.35,1.72) {\(x_0,x_1\in\{0,\ldots,255\}\) by two byte lookups.};
+			}
+		\end{slidepicture}
+		\note{2 minutes. Read each operand in binary and compute one XOR bit per
+			column. In a large prime field, a circuit must first expose Boolean bits and
+			constrain them before using bitwise identities. A lookup can enforce the
+			whole tuple at once. The benefit depends on the table and the backend. On
+			the reveal, assume the field characteristic exceeds 65535 so the 16-bit
+			reconstruction is unambiguous. The two byte checks can join the same batch.}
+	\end{frame}
+	
+	% 07 -------------------------------------------------------------------
+	\begin{frame}{Why a rollup cares}
+		\begin{slidepicture}{\href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{Ethereum, validity rollups}\refgap
+				\paperref{2024/840}{Dutta et al., batching-efficient RAM}}
+			\node[medium] at (3.10,6.68) {Old state root};
+			\node[medium] at (12.90,6.68) {New state root};
+			\draw[activeedge] (5.02,6.68)--(10.90,6.68);
+			\node[fill=white,inner xsep=2mm,text=Teal] at (7.98,6.68) {transaction batch};
+			\foreach \xx in {1.20,10.99}{
+				\node[leftlabel,lab] at (\xx,5.40) {Account};
+				\node[anchor=east,lab] at (\xx+3.85,5.40) {Balance};
+				\draw[hair] (\xx,5.06)--(\xx+3.90,5.06);
+			}
+			\foreach \acct/\old/\new/\yy in {A/13/8/4.59,B/10/15/3.75,C/42/42/2.91}{
+				\node[leftlabel,code] at (1.25,\yy) {\acct};
+				\node[anchor=east] at (5.00,\yy) {\(\old\)};
+				\node[leftlabel,code] at (11.04,\yy) {\acct};
+				\node[anchor=east] at (14.79,\yy) {\(\new\)};
+			}
+			\draw[draw=Teal,line width=1.5pt] (1.03,3.40)--(1.03,4.94);
+			\draw[draw=Teal,line width=1.5pt] (10.82,3.40)--(10.82,4.94);
+			\node[align=center,medium,text=Teal] at (8,4.15) {A pays B\\5 units};
+			\node at (8,1.58) {The proof checks each amount and the sequence of balance updates.};
+		\end{slidepicture}
+		\note{2 minutes. The public state roots bind the balances before and after a
+			batch. Zoom in on a single transfer: A is debited and B is credited. A range
+			lookup can certify an amount, while the execution proof must also enforce
+			authorization, arithmetic, and the consistency of the RAM reads and writes.
+			The unchanged account gives a first glimpse of the sparse-access regime.
+			A real rollup statement also binds its specified batch data.}
+	\end{frame}
+	
+	% 08 -------------------------------------------------------------------
+	\begin{frame}{Why a zkVM cares}
+		\begin{slidepicture}{\paperref{2023/1217}{Arun et al., Jolt}\refgap\joltbook}
+			\node[leftlabel,text=Muted] at (1.12,6.95)
+			{Initial registers \(\quad x_1=13,\quad x_2=10,\quad x_4=A\)};
+			\tracehead{State update}
+			\fill[Ice] (1.04,4.95) rectangle (14.97,5.67);
+			\tracerow{5.31}{0x00}{xor x3, x1, x2}{\(x_3\gets 7\)}
+			\tracerow{4.28}{0x04}{sw x3, 0(x4)}{\(\mem[A]\gets x_3\)}
+			\tracerow{3.25}{0x08}{lw x5, 0(x4)}{\(x_5\gets\mem[A]\)}
+			\only<2->{%
+				\draw[hair] (1.05,2.62)--(14.97,2.62);
+				\node[leftlabel,medium,text=Teal] at (1.13,1.83) {Indexed lookup};
+				\node[leftlabel] at (5.30,1.83) {\(T_{\oplus}[13,10]=7\)};
+				\node[leftlabel,smalltype,text=Muted] at (9.40,1.83) {The operands select the row.};
+			}
+		\end{slidepicture}
+		\note{2 minutes. PC is the program counter. The store and load are RISC-V
+			word operations with zero displacement and word-aligned base address A.
+			Assume a 32-bit RISC-V machine with fixed 4-byte instructions in this
+			example. An unindexed proof would only say that 7 occurs somewhere. An
+			indexed lookup links 7 to this pair of operands. Keep the last two rows in
+			mind for the closing exercise.}
+	\end{frame}
+	
+	\section{Large tables and lookup protocols}
+	
+	% 09 -------------------------------------------------------------------
+	\begin{frame}{What if the table is the specification?}
+		\begin{slidepicture}{\href{https://people.seas.harvard.edu/~salil/cs221/fall02/scribenotes/nov8.pdf}{Shannon counting bound, Vadhan's circuit-complexity notes}}
+			\node[leftlabel,medium] at (1.05,6.56) {A lab access policy};
+			\node[leftlabel,lab] at (1.18,5.67) {Badge};
+			\node[leftlabel,lab] at (3.37,5.67) {Authorized room};
+			\draw[hair] (1.10,5.32)--(6.45,5.32);
+			\foreach \id/\room/\yy in {17/Optics/4.79,42/Cryostat/4.02,58/Optics/3.25}{
+				\node[leftlabel,code] at (1.23,\yy) {\id};
+				\node[leftlabel] at (3.38,\yy) {\room};
+			}
+			\draw[hair] (7.23,2.85)--(7.23,6.68);
+			\node[leftlabel,medium] at (7.94,6.56) {A Boolean truth table};
+			\node[leftlabel,smalltype,text=Muted] at (7.96,5.62) {Input};
+			\foreach \j/\bits/\bit in {0/000/1,1/001/0,2/010/0,3/011/1,4/100/1,5/101/1,6/110/0,7/111/1}{
+				\pgfmathsetmacro{\xx}{8.37+.87*\j}
+				\node[font=\ttfamily\deckfont{9.5}{11},text=Slate] at (\xx,4.98) {\bits};
+				\node[cell,minimum width=.87cm,minimum height=.73cm] at (\xx,4.18) {\(\bit\)};
+			}
+			\node[leftlabel,smalltype,text=Muted] at (7.96,3.28) {Each output bit can be specified independently.};
+			\node[align=center,text=Teal] at (8,1.76)
+			{Almost all \(b\)-input Boolean functions require
+				\(\Omega(2^b/b)\) bounded-fan-in gates.};
+		\end{slidepicture}
+		\note{3 minutes. A lab administrator may grant access case by case. For such
+			a policy the list itself may be the most natural statement. For the counting
+			argument, compare the number of Boolean truth tables with the number of
+			descriptions of a small fan-in-two Boolean circuit over a fixed finite basis.
+			Almost all functions require \(\Omega(2^b/b)\) gates in this model.
+			The counting bound concerns circuit size for typical functions. The next
+			slide relates preprocessing to the online running time of a proof system.}
+	\end{frame}
+	
+	% 10 -------------------------------------------------------------------
+	\begin{frame}{In what sense are lookups necessary?}
+		\begin{slidepicture}{\paperref{2023/1217}{Jolt, indexed lookup relation}\refgap
+				\paperref{2025/105}{Setty, Thaler and Zhu, Twist and Shout}}
+			\node[lab,leftlabel] at (1.04,6.70) {Read-only memory};
+			\foreach \v/\yy in {T[0]/5.68,T[1]/4.96,\vdots/4.24,T[N-1]/3.52}
+			\node[cell,minimum width=2.63cm,minimum height=.72cm] at (2.37,\yy) {\(\v\)};
+			\draw[activeedge] (3.85,4.58)--(5.32,4.58);
+			\node[leftlabel,lab] at (5.70,6.70) {Program, for each \(j=1,\ldots,k\)};
+			\node[leftlabel,code] at (5.70,5.47) {u = read(T, a[j])};
+			\node[leftlabel,code] at (5.70,4.47) {assert u == v[j]};
+			\node[leftlabel,smalltype,text=Muted] at (5.70,3.43)
+			{The program uses the committed addresses and values.};
+			\draw[hair] (1.08,2.79)--(14.92,2.79);
+			\node[font=\deckfont{16}{19},text=Teal] at (8,2.09)
+			{\(\forall j\in[k]\qquad v_j=T[a_j]\)};
+			\node[smalltype] at (8,1.30) {A RAM prover sublinear in \(N\) gives the same bound for indexed lookups.};
+		\end{slidepicture}
+		\note{2 minutes. This is a reduction. Start with a RAM argument supporting
+			preprocessed, authenticated read-only memory and commitments to its inputs.
+			Include the link to the batch commitments and the address range checks in
+			the program relation. The program accepts exactly the desired indexed lookup
+			statements. A fast honest prover for it yields a fast lookup prover with
+			the same table dependence, allowing the ordinary cost of processing the
+			batch. This is the precise scope of the necessity claim.}
+	\end{frame}
+	
+	% 11 -------------------------------------------------------------------
+	\begin{frame}{What if the table has \(2^{64}\) rows?}
+		\begin{slidepicture}{\paperref{2023/1216}{Setty, Thaler and Wahby, Lasso}\refgap
+				\paperref{2023/1217}{Arun et al., Jolt}}
+			\node[medium] at (4.08,6.74) {Structured};
+			\node[medium] at (11.92,6.74) {Unstructured};
+			\node[smalltype,text=Muted] at (4.08,6.12) {XOR on two 32-bit operands};
+			\node[smalltype,text=Muted] at (11.92,6.12) {An arbitrary external data set};
+			% Each 4-by-4 drawing is an excerpt of the conceptual table.
+			\foreach \row/\vals in {0/{0,1,2,3},1/{1,0,3,2},2/{2,3,0,1},3/{3,2,1,0}}{
+				\foreach \v [count=\col from 0] in \vals {
+					\node[cell,fill=Ice,minimum width=.90cm,minimum height=.64cm]
+					at ({2.73+.90*\col},{5.34-.64*\row}) {\(\v\)};
+				}
+			}
+			\foreach \row/\vals in {0/{9,4,6,1},1/{3,5,0,8},2/{2,9,7,3},3/{6,2,4,5}}{
+				\foreach \v [count=\col from 0] in \vals {
+					\node[cell,fill=Mist,minimum width=.90cm,minimum height=.64cm]
+					at ({10.57+.90*\col},{5.34-.64*\row}) {\(\v\)};
+				}
+			}
+			\node[smalltype,text=Muted] at (4.08,2.80) {Excerpt for operands \(0,1,2,3\)};
+			\node[smalltype,text=Muted] at (11.92,2.80) {Excerpt of stored entries};
+			\node[align=center,medium,text=Teal] at (4.08,1.67) {Decompose the operands.};
+			\node[align=center,medium,text=Teal] at (11.92,1.67) {Index the stored rows once.};
+		\end{slidepicture}
+		\note{2 minutes. A pair of 32-bit inputs chooses among \(2^{64}\) rows. The array
+			on the left is implicit and can be decomposed. An arbitrary external table
+			with that many independent entries would require correspondingly large
+			storage just to specify. For an explicit table that fits, one can pay for
+			indexing or commitments once and amortize the cost over many batches. In
+			Lasso the formal notions include decomposability and efficiently evaluable
+			multilinear extensions. These are the properties that yield the efficiency
+			guarantee.}
+	\end{frame}
+	
+	% 12 -------------------------------------------------------------------
+	\begin{frame}{Jolt's idea in four bytes}
+		\begin{slidepicture}{\paperref{2023/1217}{Arun et al., Jolt}\refgap
+				\paperref{2023/1216}{Setty, Thaler and Wahby, Lasso}}
+			\node[lab,leftlabel] at (1.00,6.70) {32-bit operands};
+			\node[smalltype,anchor=east,text=Muted] at (14.97,6.70) {Hexadecimal bytes, most significant first};
+			\node[lab,leftlabel] at (1.07,5.88) {Word \(a\)};
+			\node[lab,leftlabel] at (1.07,5.02) {Word \(b\)};
+			\foreach \xx/\va/\vb/\vo/\fg/\bg in {
+				4.35/DE/01/DF/Teal/Ice,7.12/AD/23/8E/Blue/Sky,
+				9.89/BE/45/FB/Gold/Sand,12.66/EF/67/88/Clay/Peach}{
+				\node[cell,fill=\bg,draw=\fg,text=\fg,code,minimum width=1.80cm] at (\xx,5.88) {\va};
+				\node[cell,fill=\bg,draw=\fg,text=\fg,code,minimum width=1.80cm] at (\xx,5.02) {\vb};
+				\draw[edge,draw=\fg] (\xx,4.59)--(\xx,4.02);
+				\only<2->{%
+					\draw[edge,draw=\fg] (\xx,3.18)--(\xx,2.62);
+					\node[cell,fill=\bg,draw=\fg,text=\fg,code,minimum width=1.80cm] at (\xx,2.16) {\vo};
+				}
+			}
+			\filldraw[fill=Mist,draw=Slate,line width=.7pt] (3.17,3.20) rectangle (13.86,4.00);
+			\node[medium] at (8.52,3.60) {Four reads from one \(2^{16}\)-row byte-XOR table};
+			\only<2->{%
+				\node[lab,leftlabel] at (1.07,2.16) {Result};
+				\node[smalltype,text=Teal] at (8,1.17) {Concatenate the four output bytes to recover \(a\oplus b\).};
+			}
+		\end{slidepicture}
+		\note{4 minutes. A naive binary 32-bit instruction table has \(2^{64}\) input
+			pairs. For XOR, four independent pairs of bytes index a single 256-by-256
+			table. Check one column with the audience before revealing the result.
+			Recombine the four outputs by concatenation. This illustrates the original
+			Jolt/Lasso decomposition. A generic lookup can handle the explicit byte table. Lasso
+			also exploits the multilinear structure of subtables. Other instructions
+			may require auxiliary tables and a more involved recombination function.}
+	\end{frame}
+	
+	% 13 -------------------------------------------------------------------
+	\begin{frame}{One row, one Merkle path}
+		\begin{slidepicture}{\href{https://www.rfc-editor.org/rfc/rfc9162.html}{Merkle inclusion proofs, RFC 9162, Section 2.1.3}}
+			\node[cell,minimum width=2.10cm,chosen] (root) at (4.65,6.62) {root};
+			\node[cell,minimum width=1.38cm,chosen] (hl) at (2.71,5.17) {\(h_L\)};
+			\node[cell,minimum width=1.38cm,draw=Gold,fill=Sand] (hr) at (6.59,5.17) {\(h_R\)};
+			\node[cell,minimum width=1.48cm,draw=Gold,fill=Sand] (lone) at (1.68,3.61) {\(h(2)\)};
+			\node[cell,minimum width=1.48cm,chosen] (ltwo) at (3.72,3.61) {\(h(5)\)};
+			\node[cell,minimum width=1.48cm] (lthree) at (5.57,3.61) {\(h(7)\)};
+			\node[cell,minimum width=1.48cm] (lfour) at (7.61,3.61) {\(h(23)\)};
+			\draw[activeedge] (ltwo.north)--(hl.south east);
+			\draw[activeedge] (hl.north)--(root.south west);
+			\draw[wire] (lone.north)--(hl.south west);
+			\draw[wire] (lthree.north)--(hr.south west);
+			\draw[wire] (lfour.north)--(hr.south east);
+			\draw[wire] (hr.north)--(root.south east);
+			\only<1|handout:0>{%
+				\node[smalltype,text=Gold] at (4.65,2.65) {To open \(5\), supply the siblings \(h(2)\) and \(h_R\).};
+			}
+			\draw[hair] (8.68,2.46)--(8.68,6.85);
+			\node[medium,leftlabel] at (9.24,6.18) {One opening};
+			\node[leftlabel] at (9.24,5.40) {\(\log_2 N\) sibling hashes};
+			\only<2->{%
+				\draw[edge,draw=Blue,dashed] (lthree.north)--(hr.south west);
+				\draw[edge,draw=Blue,dashed] (lfour.north)--(hr.south east);
+				\draw[edge,draw=Blue,dashed] (hr.north)--(root.south east);
+				\node[cell,minimum width=1.38cm,draw=Blue,fill=Sky] at (hr.center) {\(h_R\)};
+				\node[cell,minimum width=1.48cm,draw=Blue,fill=Sky] at (lthree.center) {\(h(7)\)};
+				\node[cell,minimum width=1.48cm,draw=Blue,fill=Sky] at (lfour.center) {\(h(23)\)};
+				\node[smalltype,text=Blue] at (4.65,2.65) {The paths for \(7\) and \(23\) meet at \(h_R\).};
+				\node[medium,leftlabel] at (9.24,4.12) {\(k\) independent openings};
+				\node[leftlabel] at (9.24,3.35) {\(k\log_2 N\) sibling hashes};
+				\node[text=Teal] at (8,1.51) {A multiproof can send shared siblings once.};
+			}
+		\end{slidepicture}
+		\note{3 minutes. Assume a balanced binary tree and a power-of-two N. The
+			verifier knows the root, the claimed leaf position, and the opened value.
+			It hashes up the path with the supplied siblings. A single verification
+			takes \(\log_2 N\) hashes. Independent verification of \(k\) paths takes
+			\(k\log_2 N\). A multiproof economizes on common paths and repeated positions.
+			Raw Merkle openings also reveal the values and indices. A zero-knowledge or
+			committed-batch interface needs an additional mechanism to hide or link them.}
+	\end{frame}
+	
+	% 14 -------------------------------------------------------------------
+	\begin{frame}{A lookup as a multiplexer}
+		\begin{slidepicture}{\paperref{2025/105}{Setty, Thaler and Zhu, one-hot addressing}}
+			\node[lab,leftlabel] at (1.05,6.80) {One query};
+			\foreach \v/\yy in {2/5.98,5/5.18,7/4.38,23/3.58}{
+				\node[anchor=east] at (1.68,\yy) {\(\v\)};
+				\draw[wire] (1.94,\yy)--(3.25,\yy);
+			}
+			\filldraw[draw=Slate,fill=Mist,line width=.9pt]
+			(3.24,6.37)--(4.87,5.51)--(4.87,4.03)--(3.24,3.17)--cycle;
+			\node[smalltype] at (3.94,4.77) {MUX};
+			\draw[activeedge] (1.94,5.18)--(3.22,5.18);
+			\draw[activeedge] (4.88,4.77)--(5.95,4.77);
+			\node[text=Teal,medium] at (6.22,4.77) {\(5\)};
+			\draw[activeedge] (3.95,2.69)--(3.95,3.50);
+			\node[smalltype,text=Teal] at (3.95,2.29) {selector \((0,1,0,0)\)};
+			\draw[hair] (7.01,2.38)--(7.01,6.84);
+			\node[leftlabel,lab] at (7.72,6.80) {A batch of queries};
+			\node[font=\deckfont{14}{17}] at (11.26,4.77) {%
+				\(\underbrace{\begin{bmatrix}
+						0&{\color{Teal}1}&0&0\\0&0&0&1\\0&0&1&0\\0&{\color{Teal}1}&0&0
+				\end{bmatrix}}_{S}\,
+				\underbrace{\begin{bmatrix}2\\5\\7\\23\end{bmatrix}}_{T}
+				=
+				\underbrace{\begin{bmatrix}5\\23\\7\\5\end{bmatrix}}_{Q}\)};
+			\node[text=Teal] at (8,1.36)
+			{Each selector row is one-hot. A dense \(S\) has \(kN\) entries.};
+		\end{slidepicture}
+		\note{3 minutes. A one-hot row has exactly one entry equal to 1 and zeros
+			everywhere else. It routes a table value to the output. Read the first and
+			fourth rows of \(S\). Both pick 5. The proof must enforce one-hotness as well as
+			the matrix identity. For indexed lookups it also binds the chosen position to
+			the claimed address. Materializing a dense \(k\)-by-\(N\) witness would be costly.
+			Sparse encodings and specialized protocols exploit its structure.}
+	\end{frame}
+	
+	% 15 -------------------------------------------------------------------
+	\begin{frame}{LogUp counts repeated queries}
+		\begin{slidepicture}{\paperref{2022/1530}{Hab\"ock, Multivariate lookups based on logarithmic derivatives}}
+			\node[leftlabel,medium] at (1.08,6.55) {Queries};
+			\node[leftlabel] at (5.30,6.55) {\(Q=(\textcolor{Teal}{5},\,23,\,7,\,\textcolor{Teal}{5})\)};
+			\node[leftlabel,lab] at (1.10,5.22) {Table row \(T_j\)};
+			\node[leftlabel,lab] at (1.10,4.25) {Multiplicity \(m_j\)};
+			\foreach \xx/\val/\cnt in {5.90/2/0,8.15/5/2,10.40/7/1,12.65/23/1}{
+				\node[cell,minimum width=2.10cm] at (\xx,5.22) {\(\val\)};
+				\node[cell,fill=Mist,minimum width=2.10cm] at (\xx,4.25) {\(\cnt\)};
+			}
+			\node[cell,chosen,minimum width=2.10cm] at (8.15,4.25) {\(2\)};
+			\only<2->{%
+				\draw[hair] (1.10,3.46)--(14.90,3.46);
+				\node[font=\deckfont{16}{19},text=Teal] at (8,2.40)
+				{\(\displaystyle \sum_{i=1}^{k}\frac{1}{z-Q_i}
+					=\sum_{j=1}^{N}\frac{m_j}{z-T_j}\)};
+				\node[smalltype,text=Muted] at (8,1.29)
+				{Commit to the counts first. Check the identity at a random challenge \(z\).};
+			}
+		\end{slidepicture}
+		\note{4 minutes. Have the audience supply the counts in table order. Group
+			equal denominators on the left to explain the term \(2/(z-5)\) on the right.
+			For fixed commitments, a missing value gives an unmatched pole, and a
+			rational identity test at a random field element detects the discrepancy
+			with high probability. In this illustration take a field of characteristic
+			greater than \(k\), a sufficiently large challenge domain, and exclude poles
+			or account for them in the error. A polynomial IOP enforces the identity
+			succinctly. Direct field LogUp still takes table-linear work for the counts.}
+	\end{frame}
+	
+	\section{Constructions and assumptions}
+	
+	% 16 -------------------------------------------------------------------
+	\begin{frame}{What does preprocessing buy?}
+		\begin{slidepicture}{\paperref{2020/315}{Plookup}\refgap
+				\paperref{2022/621}{Caulk}\refgap\paperref{2022/1763}{cq, Table 1}\refgap
+				\paperref{2022/1565}{Baloo, Table 1}}
+			\node[leftlabel,lab] at (.99,6.95) {Pairing-based constructions with a structured reference string};
+			\node[leftlabel] at (1.00,6.10) {Fixed table \(T\)};
+			\draw[edge] (3.77,6.11)--(5.02,6.11);
+			\node[align=center,text=Teal] at (7.19,6.11) {Reusable table data};
+			\draw[edge] (9.32,6.11)--(10.54,6.11);
+			\node[leftlabel] at (10.89,6.11) {Many online batches};
+			\node[leftlabel,lab] at (1.00,5.15) {Scheme};
+			\node[leftlabel,lab] at (3.54,5.15) {Table preprocessing};
+			\node[leftlabel,lab] at (7.43,5.15) {Online prover};
+			\node[leftlabel,lab] at (11.47,5.15) {Proof / verifier};
+			\draw[hair] (.96,4.83)--(15.06,4.83);
+			\node[leftlabel,medium] at (1.00,4.29) {Plookup};
+			\node[leftlabel,smalltype] at (3.54,4.29) {No lookup cache};
+			\node[leftlabel] at (7.43,4.29) {\(\widetilde O(N+k)\)};
+			\node[leftlabel,smalltype] at (11.47,4.29) {Constant proof\\2 pairings};
+			\only<2->{%
+				\draw[hair] (.96,3.76)--(15.06,3.76);
+				\node[leftlabel,medium] at (1.00,3.22) {Caulk};
+				\node[leftlabel] at (3.54,3.22) {\(O(N\log N)\)};
+				\node[leftlabel] at (7.43,3.22) {\(O(k^2+k\log N)\)};
+				\node[leftlabel,smalltype] at (11.47,3.22) {Constant proof\\4 pairings};
+				\fill[Ice] (.96,1.56) rectangle (15.06,2.65);
+				\node[leftlabel,medium,text=Teal] at (1.00,2.12) {cq};
+				\node[leftlabel] at (3.54,2.12) {\(O(N\log N)\)};
+				\node[leftlabel,text=Teal] at (7.43,2.12) {\(O(k\log k)\)};
+				\node[leftlabel,smalltype] at (11.47,2.12) {\(8G_1+3\FF\)\\5 pairings};
+			}
+			\node[smalltype,text=Muted,leftlabel] at (1.01,1.11) {\(N\) table rows, \(k\) queries. Pairing counts exclude other verifier work.};
+		\end{slidepicture}
+		\note{3 minutes. Compare static tables and a committed batch. The structured
+			reference string belongs to the cryptographic setup. The reusable lookup
+			data depend on the particular table. Plookup here uses KZG. The numbers are
+			representative costs for the listed versions and use the pairing-count
+			convention of the comparison tables. Caulk's verifier also uses field or
+			group operations, including an \(O(\log\log N)\) term. For cq the online bound is
+			\(O(k\log k)\) field operations and \(O(k)\) group operations. Its proof comprises
+			eight first-group elements and three field elements.}
+	\end{frame}
+	
+	% 17 -------------------------------------------------------------------
+	\begin{frame}{Looking up a whole ring element}
+		\begin{slidepicture}{\paperref{2026/471}{Bootle, Guskind, Patranabis and Sotiraki, Asiacrypt 2026}}
+			\node[leftlabel,text=Muted] at (1.05,6.90)
+			{A lattice ring in CRT coordinates \(\qquad R=\mathbb Z_q[X]/(X^d+1)\simeq R_1\times R_2\)};
+			\node[lab,leftlabel] at (1.10,5.94) {Two table rows};
+			\node[lab,leftlabel] at (8.86,5.94) {A mixed pair};
+			\foreach \xx/\val/\yy/\bg/\fg in {
+				2.15/1/4.99/Ice/Teal,3.88/1/4.99/Ice/Teal,
+				2.15/2/3.84/Sky/Blue,3.88/2/3.84/Sky/Blue}{
+				\node[cell,minimum width=1.65cm,fill=\bg,draw=\fg,text=\fg]
+				at (\xx,\yy) {\(\val\)};
+			}
+			\node[cell,minimum width=1.65cm,fill=Ice,draw=Teal,text=Teal] at (9.66,4.44) {\(1\)};
+			\node[cell,minimum width=1.65cm,fill=Sky,draw=Blue,text=Blue] at (11.39,4.44) {\(2\)};
+			\node[anchor=west,smalltype,text=Clay] at (12.62,4.44) {absent from \(T\)};
+			\draw[edge,draw=Teal] (6.62,4.99) to[out=0,in=165] (8.71,4.66);
+			\draw[edge,draw=Blue,rounded corners=3pt]
+			(6.62,3.84)--(7.50,3.59)--(11.39,3.59)--(11.39,4.03);
+			\only<1|handout:0>{%
+				\node[leftlabel,smalltype,text=Muted] at (5.03,4.99) {row 1};
+				\node[leftlabel,smalltype,text=Muted] at (5.03,3.84) {row 2};
+			}
+			\only<2->{%
+				\node[leftlabel,smalltype,text=Teal] at (4.98,4.99) {tag \(\tau_1\)};
+				\node[leftlabel,smalltype,text=Blue] at (4.98,3.84) {tag \(\tau_2\)};
+				\draw[hair] (1.10,3.01)--(14.90,3.01);
+				\node[medium,text=Teal] at (8,2.28) {A common row tag binds the two coordinates.};
+				\node[smalltype] at (8,1.42) {Ring-LogUp handles arbitrary ring entries and supports batch verification of RAM updates.};
+			}
+		\end{slidepicture}
+		\note{3 minutes. Use parameters giving a two-factor CRT decomposition. The
+			actual table is (1,1),(2,2). The queries (1,2),(2,1) have the same multiset
+			as the table in each projection. The slide isolates the first mixed pair.
+			In Ring-LogUp, row tags come from a set whose distinct differences are units,
+			so each projected tag identifies a unique row. The claimed tag is itself
+			constrained. A common valid tag rules out mixing the coordinates of two rows.
+			Our paper, \emph{Lookup Arguments over Rings and Applications to
+				Batch-Verification of RAM Programs}, also gives Ring-Plookup.
+			The next slide gives the proving cost in the polynomial IOP model.}
+	\end{frame}
+	
+	% 18 -------------------------------------------------------------------
+	\begin{frame}{How far can post-quantum lookups go?}
+		\begin{slidepicture}{\paperref{2026/471}{Ring lookups, Asiacrypt 2026}\refgap
+				\paperref{2026/2435}{Pappas et al., TenseUp}\refgap
+				\paperref{2026/2581}{Basumata et al., ePrint 2026/2581}}
+			\node[leftlabel,lab] at (1.00,6.70) {Construction};
+			\node[leftlabel,lab] at (4.33,6.70) {Table preparation};
+			\node[leftlabel,lab] at (8.01,6.70) {Online prover};
+			\node[leftlabel,lab] at (11.68,6.70) {Proof / verification};
+			\draw[hair] (.95,6.35)--(15.02,6.35);
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,5.85) {Ring lookups};
+			\node[leftlabel,smalltype,text=Muted] at (1.00,5.38) {Lattice commitments};
+			\node[leftlabel,smalltype] at (4.33,5.64) {No table index};
+			\node[leftlabel,smalltype] at (8.01,5.64) {\(O(N+\poly(d)\,k)\)\\ring ops in the PIOP};
+			\node[leftlabel,smalltype] at (11.68,5.64) {Succinct proof\\Verifier cost depends on\\the commitment scheme};
+			\draw[hair] (.95,4.97)--(15.02,4.97);
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,4.48) {TenseUp};
+			\node[leftlabel,smalltype,text=Muted] at (1.00,4.00) {Hashing, 2-D code};
+			\begin{scope}[shift={(4.34,4.05)},x=.16cm,y=.16cm]
+				\fill[Ice] (0,0) rectangle (3,3);
+				\fill[Teal!35] (0,1) rectangle (3,2);
+				\draw[Teal,line width=.4pt,step=.16cm] (0,0) grid (3,3);
+			\end{scope}
+			\node[leftlabel,smalltype] at (5.08,4.26) {\(O(N\log^2 N)\)};
+			\node[leftlabel,smalltype] at (8.01,4.26) {\(O(\lambda\sqrt{kN})\)};
+			\node[leftlabel,smalltype] at (11.68,4.26) {Polylogarithmic};
+			\draw[hair] (.95,3.60)--(15.02,3.60);
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,3.12) {Basumata et al.};
+			\node[leftlabel,smalltype,text=Muted] at (1.00,2.64) {Hashing, static table};
+			\node[leftlabel,smalltype,text=Teal] at (4.33,3.11) {Polynomial index};
+			\node[leftlabel,smalltype] at (4.33,2.64) {\(\widetilde O(N^{1+\epsilon})\)};
+			\node[leftlabel,smalltype] at (8.01,2.87) {\(k\,\polylog N\)};
+			\node[leftlabel,smalltype] at (11.68,2.87) {Polylogarithmic};
+			\draw[hair] (.95,2.22)--(15.02,2.22);
+			\node[font=\sffamily\bfseries\deckfont{12.5}{15},text=Teal] at (8,1.69)
+			{Can a lattice prover handle arbitrary ring tables in \(o(N)\) online time?};
+			\node[smalltype,text=Muted] at (8,1.10)
+			{\(d\) is the ring degree, \(\lambda\) is the security parameter, and \(\epsilon>0\) is fixed.};
+		\end{slidepicture}
+		\note{3 minutes. The ring bound counts operations in the polynomial interactive
+			oracle proof (PIOP). A polynomial commitment scheme (PCS) adds commitment
+			and opening costs. The example Greyhound evaluation argument has logarithmic
+			proof size and square-root verification in its own size parameter. TenseUp's
+			displayed bound is for its concrete two-dimensional construction. The paper
+			also gives higher-dimensional tradeoffs and updatable lookups. Our paper
+			\emph{Post-Quantum Sublinear Lookup Arguments from Polynomial Preprocessing}
+			uses Reed--Muller proximity testing. For \(k\ll N\) the static lookup has
+			\(k\,\polylog N\) online proving. The updatable variant gives
+			\(O(k(N^\epsilon+\polylog N))\) amortized
+			proving. Both hash-based routes have transparent instantiations, with the
+			security model and concrete tradeoffs specified by the individual papers.}
+	\end{frame}
+	
+	\section{Verifiable execution}
+	
+	% 19 -------------------------------------------------------------------
+	\begin{frame}{Can you spot the invalid execution?}
+		\begin{slidepicture}{\paperref{2025/105}{Twist and Shout}\refgap\joltbook}
+			\node[leftlabel,text=Muted] at (1.12,6.94)
+			{Initially \(\quad x_1=13,\quad x_2=10,\quad x_4=A,\quad \mem[A]=6\)};
+			\tracehead{Claimed result}
+			\tracerow{5.28}{0x00}{xor x3, x1, x2}{\(x_3\gets 7\)}
+			\tracerow{4.19}{0x04}{sw x3, 0(x4)}{\(\mem[A]\gets 7\)}
+			\only<2|handout:0>{%
+				\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\(x_5\gets 6\)}
+			}
+			\only<3->{%
+				\fill[Peach] (1.04,2.67) rectangle (14.97,3.53);
+				\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\textcolor{Clay}{\(x_5\gets 6\)}}
+				\draw[hair] (1.05,2.29)--(14.97,2.29);
+				\node[medium,text=Clay] at (8,1.66) {The load must return 7, the latest value written to \(A\).};
+			}
+		\end{slidepicture}
+		\note{3 minutes. Keep the load hidden while the audience checks the XOR and
+			the store. Reveal the load, then pause. The initial value 6 really did occur
+			at A, and the address is valid. The store changed the value to 7, so this
+			load is inconsistent with the execution order. Ask which property would
+			force the correct value before revealing the explanation.}
+	\end{frame}
+	
+	% 20 -------------------------------------------------------------------
+	\begin{frame}{How does a zkVM prove execution?}
+		\begin{slidepicture}{\paperref{2023/1217}{Jolt}\refgap
+				\paperref{2025/105}{Twist and Shout}\refgap\joltbook}
+			\node[lab] at (2.38,6.31) {Committed trace};
+			\foreach \inst/\yy in {xor/5.28,sw/4.65,lw/4.02}
+			\node[cell,fill=Mist,code,minimum width=2.15cm,minimum height=.63cm] at (2.38,\yy) {\inst};
+			\draw[wire] (3.48,4.66)--(4.04,4.66);
+			\draw[wire] (4.04,3.19)--(4.04,6.14);
+			\foreach \yy in {6.14,4.66,3.19} \draw[edge] (4.04,\yy)--(4.70,\yy);
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (4.93,6.27) {Instruction semantics};
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (4.93,4.81) {Registers and RAM};
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (4.93,3.34) {Bytecode and control flow};
+			\only<1|handout:0>{%
+				\node[leftlabel,smalltype,text=Muted] at (4.93,5.74) {Check each opcode's result.};
+				\node[leftlabel,smalltype,text=Muted] at (4.93,4.28) {Check each read and write.};
+				\node[leftlabel,smalltype,text=Muted] at (4.93,2.67)
+				{General-purpose SNARK\\for transition constraints};
+			}
+			\only<2->{%
+				\node[leftlabel,smalltype,text=Teal] at (4.93,5.74) {Shout};
+				\node[leftlabel,smalltype,text=Teal] at (4.93,4.28) {Twist};
+				\node[leftlabel,smalltype,text=Teal] at (4.93,2.81) {Shout and Spartan/R1CS};
+			}
+			\draw[wire] (10.28,6.14)--(10.71,6.14)--(10.71,3.19)--(10.28,3.19);
+			\draw[wire] (10.28,4.66)--(10.71,4.66);
+			\draw[activeedge] (10.71,4.66)--(12.84,4.66);
+			\node[smalltype,text=Teal] at (11.81,5.11) {SNARK \(\pi\)};
+			\node[medium] at (13.92,4.66) {Verifier};
+			\node[align=center,smalltype,text=Slate] at (13.92,6.66) {Program digest\\and public I/O};
+			\draw[edge] (13.92,6.05)--(13.92,5.14);
+			\only<2->{%
+				\node[medium,text=Teal] at (8,1.57) {Twist catches the stale load at address \(A\).};
+			}
+		\end{slidepicture}
+		\note{4 minutes, followed by 5 minutes for questions. Start with the three
+			generic obligations. A general-purpose SNARK can express the residual
+			transition constraints. The lookup and memory checks must bind to the same
+			trace, the correct bytecode, the initial machine state, and the claimed output.
+			Reveal the Jolt labels: Shout for read-only instruction lookups and bytecode,
+			Twist for registers and mutable RAM, Spartan/R1CS for control flow and
+			consistency across components. Jolt combines the component claims and
+			polynomial openings in one transcript. The original Jolt paper used Lasso
+			and Spice. The Jolt Book documents the transition to Shout and Twist. End by
+			pointing to the exact component that rejects the stale load. For questions,
+			distinguish execution soundness from zero knowledge and discuss how the
+			backend protects private inputs and the trace when privacy is required.}
+	\end{frame}
+	
+\end{document}
