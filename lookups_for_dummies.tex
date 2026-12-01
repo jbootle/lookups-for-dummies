@@ -428,133 +428,202 @@
 	\end{frame}
 	
 	
-	
-	\begin{frame}{What does a lookup prove?}
-		\begin{slidepicture}{\paperref{2020/315}{Gabizon and Williamson, Plookup}\refgap
-				\paperref{2023/1217}{Arun et al., Jolt}}
-			\node[lab] at (4.02,6.89) {Transaction amounts \(Q\)};
-			\node[lab] at (11.98,6.89) {Allowed amounts \(T\)};
-			\foreach \idx/\q/\t/\yy in {1/5/2/5.95,2/23/5/4.95,3/7/7/3.95,4/5/23/2.95}{
-				\node[cell,minimum width=2.22cm] (q\idx) at (4.02,\yy) {\(\q\)};
-				\node[cell,minimum width=2.22cm] (t\idx) at (11.98,\yy) {\(\t\)};
+	\begin{frame}{Lookup arguments}
+		\begin{slidepicture}{}
+			\node[leftlabel,text=Muted,font=\sffamily\deckfont{9}{11}] at (.84,7.39)
+			{\href{https://doi.org/10.1007/978-3-030-03326-2_20}{Arya [BCG+'18]}\refgap
+				\paperref{2020/315}{Plookup [GW'20]}\refgap
+				\href{https://zcash.github.io/halo2/design/proving-system/lookup.html}{Halo2 [BGH'20]}};
+			
+			\node[leftlabel,font=\sffamily\deckfont{14}{17}] at (.84,6.51)
+			{\textbf{Goal}\quad Prove that every query occurs in the table.};
+			\node[font=\deckfont{16}{19},text=Teal] at (8,5.81)
+			{\(\forall\,i\in[M]\quad \exists\,j\in[N]\quad a_i=b_j\)};
+			
+			% The same table row witnesses both queries.
+			\node[lab] at (5.60,4.64) {Lookup queries \(\mathbf a\)};
+			\node[lab] at (10.40,5.17) {Lookup table \(\mathbf b\)};
+			\draw[draw=Blue,fill=Sky,line width=.85pt] (4.99,3.10) rectangle (6.21,4.26);
+			\draw[draw=Blue!60,line width=.55pt] (4.99,3.68)--(6.21,3.68);
+			\foreach \yy in {3.97,3.39}
+			\node[text=Teal,font=\deckfont{14}{16}] at (5.60,\yy) {\(5\)};
+			
+			\fill[Mist] (9.79,2.52) rectangle (11.01,4.84);
+			\fill[Ice] (9.79,3.68) rectangle (11.01,4.26);
+			\foreach \yy in {3.10,3.68,4.26}
+			\draw[hair] (9.79,\yy)--(11.01,\yy);
+			\draw[draw=Slate,line width=.85pt] (9.79,2.52) rectangle (11.01,4.84);
+			\foreach \val/\yy/\ink in {2/4.55/Ink,5/3.97/Teal,7/3.39/Ink,23/2.81/Ink}
+			\node[text=\ink,font=\deckfont{14}{16}] at (10.40,\yy) {\(\val\)};
+			
+			% Outside braces mark the two lengths. Both vectors use the same row height.
+			\foreach \xx/\halfheight/\direction in {4.84/.58/1,11.16/1.16/-1}{
+				\begin{scope}[shift={(\xx,3.68)},xscale=\direction]
+					\draw[draw=Slate,line width=.75pt,line cap=round]
+					(0,\halfheight) .. controls (-.17,\halfheight) and (-.18,\halfheight) ..
+					(-.18,\halfheight-.12) -- (-.18,.13)
+					.. controls (-.18,.035) and (-.23,0) .. (-.36,0)
+					.. controls (-.23,0) and (-.18,-.035) .. (-.18,-.13)
+					-- (-.18,-\halfheight+.12)
+					.. controls (-.18,-\halfheight) and (-.17,-\halfheight) .. (0,-\halfheight);
+				\end{scope}
 			}
-			\only<2->{%
-				\draw[edge] (q2.east) to[out=0,in=175] (t4.west);
-				\draw[edge] (q3.east)--(t3.west);
-				\draw[activeedge] (q1.east) to[out=0,in=173] (t2.175);
-				\draw[activeedge] (q4.east) to[out=0,in=185] (t2.185);
-				\node[cell,chosen,minimum width=2.22cm] at (4.02,5.95) {\(5\)};
-				\node[cell,chosen,minimum width=2.22cm] at (4.02,2.95) {\(5\)};
-				\node[cell,chosen,minimum width=2.22cm] at (11.98,4.95) {\(5\)};
-			}
-			\node[font=\deckfont{16}{19},text=Teal] at (8,1.56)
-			{\(\displaystyle \forall\,i\in[k]\quad \exists\,j\in[N]\quad Q_i=T_j\)};
+			\node[anchor=east,smalltype,text=Slate] at (4.36,3.68) {\(M=2\)};
+			\node[anchor=west,smalltype,text=Slate] at (11.64,3.68) {\(N=4\)};
+			\node[font=\deckfont{24}{27}] at (8,3.84) {\(\subseteq\)};
+			\node[smalltype,text=Slate] at (8,3.20) {as sets of values};
+			
+			\draw[hair] (.84,2.12)--(15.16,2.12);
+			\node[font=\sffamily\bfseries\deckfont{12}{15}] at (8,1.73)
+			{Easy to model a large class of arithmetic-unfriendly operations.};
+			\node[smalltype,text=Slate] at (8,1.15)
+			{Consistency of memory read-writes\quad\textbullet\quad
+				Range checks\quad\textbullet\quad
+				Set-membership checks};
 		\end{slidepicture}
-		\note{3 minutes. This is a toy admissibility rule. A succinct non-interactive
-			argument of knowledge for membership of every committed query is a specialized
-			SNARK for the lookup relation. Ask where
-			the second occurrence of 5 can go. Reveal that it may use the same table row.
-			The vector can contain repetitions. Later the same four amounts will serve
-			as the Merkle leaves, multiplexer inputs, and LogUp example.}
+		\note{3 minutes. Read the goal aloud. For each position in the query vector
+			\(\mathbf a\), choose a position in the table \(\mathbf b\) with the same
+			value. Ask which row witnesses each 5. Both may use row 2. Table rows
+			can also go unused. The inclusion symbol refers to the sets of values.
+			Connect this to the previous slide. A rollup can look up an account
+			record as part of checking its read and write history. A verifiable FHE
+			proof can look up each rounding remainder in an allowed range. For a
+			private CBOM, the required policy entries are the queries and the
+			committed inventory is the table. The next slide writes \(k\) for the
+			number of queries and separates the cost of preparing the table from
+			the cost of proving a batch.}
 	\end{frame}
 	
-	% 05 -------------------------------------------------------------------
-	\begin{frame}{Two sizes and two clocks}
-		\begin{slidepicture}{\paperref{2022/621}{Caulk}\refgap
-				\paperref{2022/1763}{cq}\refgap\paperref{2026/2581}{Basumata et al., polynomial preprocessing}}
-			\begin{scope}[shift={(1.42,6.52)}]\clockface\end{scope}
-			\begin{scope}[shift={(8.77,6.52)}]\clockface\end{scope}
-			\node[leftlabel,medium] at (2.02,6.52) {Once per table};
-			\node[leftlabel,medium] at (9.37,6.52) {Once per batch};
-			\draw[hair] (7.96,2.84)--(7.96,6.85);
-			\foreach \v/\yy in {t_1/5.38,t_2/4.80,\vdots/4.22,t_N/3.64}
-			\node[cell,minimum height=5.8mm,minimum width=15mm] at (1.80,\yy) {\(\v\)};
-			\node[leftlabel] at (3.05,4.94) {\(N\) table rows};
-			\node[leftlabel,smalltype,text=Muted] at (3.05,4.16)
-			{Prepare a table index\\and a verifier digest.};
-			\foreach \v/\xx in {q_1/9.18,q_2/10.32,\cdots/11.46,q_k/12.60}
-			\node[cell,chosen,minimum width=1.14cm] at (\xx,5.07) {\(\v\)};
-			\node[leftlabel] at (8.67,4.04) {\(k\) queries, with \(k\ll N\)};
-			\node[leftlabel,smalltype,text=Muted] at (8.67,3.32)
-			{Online prover target \(\;k\,\polylog N\)};
-			\draw[hair] (1.05,2.62)--(14.95,2.62);
-			\node[medium,text=Teal] at (8,1.99) {Target for a committed batch};
-			\node at (8,1.29) {Polylogarithmic proof size and verifier work in \(N\) and \(k\).};
-		\end{slidepicture}
-		\note{3 minutes. Distinguish security setup from processing a specific table.
-			Think of a fixed table that is reused for many jobs. The prover prepares data
-			for subsequent batches. The verifier retains an authenticated digest. An
-			explicit list of \(k\) public queries already takes \(\Omega(k)\) time to read. The
-			succinct verifier instead receives a short commitment and checks that its
-			contents satisfy the lookup relation. With public inputs, add their read cost.}
-	\end{frame}
 	
-	% 06 -------------------------------------------------------------------
-	\begin{frame}{Why look up an operation?}
-		\begin{slidepicture}{\paperref{2020/315}{Plookup}\refgap\paperref{2023/1217}{Jolt}}
-			\node[lab] at (4.06,6.80) {Bit decomposition};
-			\node[lab] at (11.65,6.80) {A row in the XOR table};
-			\foreach \yy/\word/\a/\b/\c/\d in
-			{5.90/13/1/1/0/1,5.12/10/1/0/1/0,4.13/7/0/1/1/1}{
-				\node[anchor=east,text=Muted] at (2.38,\yy) {\(\word\)};
-				\foreach \xx/\bit in {3.13/\a,3.94/\b,4.75/\c,5.56/\d}
-				\node[cell,minimum width=.77cm,minimum height=.65cm] at (\xx,\yy) {\(\bit\)};
-			}
-			\draw[wire] (2.73,4.65)--(5.93,4.65);
-			\draw[activeedge] (6.35,5.09)--(8.51,5.09);
-			\foreach \xx/\hdr/\val in {9.77/a/13,11.63/b/10,13.49/{a\oplus b}/7}{
-				\node[smalltype,text=Muted] at (\xx,5.82) {\(\hdr\)};
-				\node[cell,chosen,minimum width=1.85cm] at (\xx,5.04) {\(\val\)};
-			}
-			\node[smalltype,text=Muted] at (11.63,4.10) {Prove that the operand--result triple occurs.};
-			\only<2->{%
-				\draw[hair] (1.10,3.20)--(14.90,3.20);
-				\node[leftlabel,lab] at (1.20,2.53) {A 16-bit range check};
-				\node[leftlabel] at (1.20,1.72) {\(x=x_0+256x_1\)};
-				\node[leftlabel,text=Teal] at (6.35,1.72) {\(x_0,x_1\in\{0,\ldots,255\}\) by two byte lookups.};
-			}
-		\end{slidepicture}
-		\note{2 minutes. Read each operand in binary and compute one XOR bit per
-			column. In a large prime field, a circuit must first expose Boolean bits and
-			constrain them before using bitwise identities. A lookup can enforce the
-			whole tuple at once. The benefit depends on the table and the backend. On
-			the reveal, assume the field characteristic exceeds 65535 so the 16-bit
-			reconstruction is unambiguous. The two byte checks can join the same batch.}
-	\end{frame}
 	
-	% 07 -------------------------------------------------------------------
-	\begin{frame}{Why a rollup cares}
-		\begin{slidepicture}{\href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{Ethereum, validity rollups}\refgap
-				\paperref{2024/840}{Dutta et al., batching-efficient RAM}}
-			\node[medium] at (3.10,6.68) {Old state root};
-			\node[medium] at (12.90,6.68) {New state root};
-			\draw[activeedge] (5.02,6.68)--(10.90,6.68);
-			\node[fill=white,inner xsep=2mm,text=Teal] at (7.98,6.68) {transaction batch};
-			\foreach \xx in {1.20,10.99}{
-				\node[leftlabel,lab] at (\xx,5.40) {Account};
-				\node[anchor=east,lab] at (\xx+3.85,5.40) {Balance};
-				\draw[hair] (\xx,5.06)--(\xx+3.90,5.06);
-			}
-			\foreach \acct/\old/\new/\yy in {A/13/8/4.59,B/10/15/3.75,C/42/42/2.91}{
-				\node[leftlabel,code] at (1.25,\yy) {\acct};
-				\node[anchor=east] at (5.00,\yy) {\(\old\)};
-				\node[leftlabel,code] at (11.04,\yy) {\acct};
-				\node[anchor=east] at (14.79,\yy) {\(\new\)};
-			}
-			\draw[draw=Teal,line width=1.5pt] (1.03,3.40)--(1.03,4.94);
-			\draw[draw=Teal,line width=1.5pt] (10.82,3.40)--(10.82,4.94);
-			\node[align=center,medium,text=Teal] at (8,4.15) {A pays B\\5 units};
-			\node at (8,1.58) {The proof checks each amount and the sequence of balance updates.};
-		\end{slidepicture}
-		\note{2 minutes. The public state roots bind the balances before and after a
-			batch. Zoom in on a single transfer: A is debited and B is credited. A range
-			lookup can certify an amount, while the execution proof must also enforce
-			authorization, arithmetic, and the consistency of the RAM reads and writes.
-			The unchanged account gives a first glimpse of the sparse-access regime.
-			A real rollup statement also binds its specified batch data.}
-	\end{frame}
+	% \begin{frame}{What does a lookup prove?}
+		% \begin{slidepicture}{\paperref{2020/315}{Gabizon and Williamson, Plookup}\refgap
+				%   \paperref{2023/1217}{Arun et al., Jolt}}
+			%   \node[lab] at (4.02,6.89) {Transaction amounts \(Q\)};
+			%   \node[lab] at (11.98,6.89) {Allowed amounts \(T\)};
+			%   \foreach \idx/\q/\t/\yy in {1/5/2/5.95,2/23/5/4.95,3/7/7/3.95,4/5/23/2.95}{
+				%     \node[cell,minimum width=2.22cm] (q\idx) at (4.02,\yy) {\(\q\)};
+				%     \node[cell,minimum width=2.22cm] (t\idx) at (11.98,\yy) {\(\t\)};
+				%   }
+			%   \only<2->{%
+				%     \draw[edge] (q2.east) to[out=0,in=175] (t4.west);
+				%     \draw[edge] (q3.east)--(t3.west);
+				%     \draw[activeedge] (q1.east) to[out=0,in=173] (t2.175);
+				%     \draw[activeedge] (q4.east) to[out=0,in=185] (t2.185);
+				%     \node[cell,chosen,minimum width=2.22cm] at (4.02,5.95) {\(5\)};
+				%     \node[cell,chosen,minimum width=2.22cm] at (4.02,2.95) {\(5\)};
+				%     \node[cell,chosen,minimum width=2.22cm] at (11.98,4.95) {\(5\)};
+				%   }
+			%   \node[font=\deckfont{16}{19},text=Teal] at (8,1.56)
+			%     {\(\displaystyle \forall\,i\in[k]\quad \exists\,j\in[N]\quad Q_i=T_j\)};
+			% \end{slidepicture}
+		% \note{3 minutes. This is a toy admissibility rule. A succinct non-interactive
+			%   argument of knowledge for membership of every committed query is a specialized
+			%   SNARK for the lookup relation. Ask where
+			%   the second occurrence of 5 can go. Reveal that it may use the same table row.
+			%   The vector can contain repetitions. Later the same four amounts will serve
+			%   as the Merkle leaves, multiplexer inputs, and LogUp example.}
+		% \end{frame}
 	
-	% 08 -------------------------------------------------------------------
+	% % 05 -------------------------------------------------------------------
+	% \begin{frame}{Two sizes and two clocks}
+		% \begin{slidepicture}{\paperref{2022/621}{Caulk}\refgap
+				%   \paperref{2022/1763}{cq}\refgap\paperref{2026/2581}{Basumata et al., polynomial preprocessing}}
+			%   \begin{scope}[shift={(1.42,6.52)}]\clockface\end{scope}
+			%   \begin{scope}[shift={(8.77,6.52)}]\clockface\end{scope}
+			%   \node[leftlabel,medium] at (2.02,6.52) {Once per table};
+			%   \node[leftlabel,medium] at (9.37,6.52) {Once per batch};
+			%   \draw[hair] (7.96,2.84)--(7.96,6.85);
+			%   \foreach \v/\yy in {t_1/5.38,t_2/4.80,\vdots/4.22,t_N/3.64}
+			%     \node[cell,minimum height=5.8mm,minimum width=15mm] at (1.80,\yy) {\(\v\)};
+			%   \node[leftlabel] at (3.05,4.94) {\(N\) table rows};
+			%   \node[leftlabel,smalltype,text=Muted] at (3.05,4.16)
+			%     {Prepare a table index\\and a verifier digest.};
+			%   \foreach \v/\xx in {q_1/9.18,q_2/10.32,\cdots/11.46,q_k/12.60}
+			%     \node[cell,chosen,minimum width=1.14cm] at (\xx,5.07) {\(\v\)};
+			%   \node[leftlabel] at (8.67,4.04) {\(k\) queries, with \(k\ll N\)};
+			%   \node[leftlabel,smalltype,text=Muted] at (8.67,3.32)
+			%     {Online prover target \(\;k\,\polylog N\)};
+			%   \draw[hair] (1.05,2.62)--(14.95,2.62);
+			%   \node[medium,text=Teal] at (8,1.99) {Target for a committed batch};
+			%   \node at (8,1.29) {Polylogarithmic proof size and verifier work in \(N\) and \(k\).};
+			% \end{slidepicture}
+		% \note{3 minutes. Distinguish security setup from processing a specific table.
+			%   Think of a fixed table that is reused for many jobs. The prover prepares data
+			%   for subsequent batches. The verifier retains an authenticated digest. An
+			%   explicit list of \(k\) public queries already takes \(\Omega(k)\) time to read. The
+			%   succinct verifier instead receives a short commitment and checks that its
+			%   contents satisfy the lookup relation. With public inputs, add their read cost.}
+		% \end{frame}
+	
+	% % 06 -------------------------------------------------------------------
+	
+	% \begin{frame}{Why look up an operation?}
+		% \begin{slidepicture}{\paperref{2020/315}{Plookup}\refgap\paperref{2023/1217}{Jolt}}
+			%   \node[lab] at (4.06,6.80) {Bit decomposition};
+			%   \node[lab] at (11.65,6.80) {A row in the XOR table};
+			%   \foreach \yy/\word/\a/\b/\c/\d in
+			%     {5.90/13/1/1/0/1,5.12/10/1/0/1/0,4.13/7/0/1/1/1}{
+				%     \node[anchor=east,text=Muted] at (2.38,\yy) {\(\word\)};
+				%     \foreach \xx/\bit in {3.13/\a,3.94/\b,4.75/\c,5.56/\d}
+				%       \node[cell,minimum width=.77cm,minimum height=.65cm] at (\xx,\yy) {\(\bit\)};
+				%   }
+			%   \draw[wire] (2.73,4.65)--(5.93,4.65);
+			%   \draw[activeedge] (6.35,5.09)--(8.51,5.09);
+			%   \foreach \xx/\hdr/\val in {9.77/a/13,11.63/b/10,13.49/{a\oplus b}/7}{
+				%     \node[smalltype,text=Muted] at (\xx,5.82) {\(\hdr\)};
+				%     \node[cell,chosen,minimum width=1.85cm] at (\xx,5.04) {\(\val\)};
+				%   }
+			%   \node[smalltype,text=Muted] at (11.63,4.10) {Prove that the operand--result triple occurs.};
+			%   \only<2->{%
+				%     \draw[hair] (1.10,3.20)--(14.90,3.20);
+				%     \node[leftlabel,lab] at (1.20,2.53) {A 16-bit range check};
+				%     \node[leftlabel] at (1.20,1.72) {\(x=x_0+256x_1\)};
+				%     \node[leftlabel,text=Teal] at (6.35,1.72) {\(x_0,x_1\in\{0,\ldots,255\}\) by two byte lookups.};
+				%   }
+			% \end{slidepicture}
+		% \note{2 minutes. Read each operand in binary and compute one XOR bit per
+			%   column. In a large prime field, a circuit must first expose Boolean bits and
+			%   constrain them before using bitwise identities. A lookup can enforce the
+			%   whole tuple at once. The benefit depends on the table and the backend. On
+			%   the reveal, assume the field characteristic exceeds 65535 so the 16-bit
+			%   reconstruction is unambiguous. The two byte checks can join the same batch.}
+		% \end{frame}
+	
+	% % 07 -------------------------------------------------------------------
+	% \begin{frame}{Why a rollup cares}
+		% \begin{slidepicture}{\href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{Ethereum, validity rollups}\refgap
+				%   \paperref{2024/840}{Dutta et al., batching-efficient RAM}}
+			%   \node[medium] at (3.10,6.68) {Old state root};
+			%   \node[medium] at (12.90,6.68) {New state root};
+			%   \draw[activeedge] (5.02,6.68)--(10.90,6.68);
+			%   \node[fill=white,inner xsep=2mm,text=Teal] at (7.98,6.68) {transaction batch};
+			%   \foreach \xx in {1.20,10.99}{
+				%     \node[leftlabel,lab] at (\xx,5.40) {Account};
+				%     \node[anchor=east,lab] at (\xx+3.85,5.40) {Balance};
+				%     \draw[hair] (\xx,5.06)--(\xx+3.90,5.06);
+				%   }
+			%   \foreach \acct/\old/\new/\yy in {A/13/8/4.59,B/10/15/3.75,C/42/42/2.91}{
+				%     \node[leftlabel,code] at (1.25,\yy) {\acct};
+				%     \node[anchor=east] at (5.00,\yy) {\(\old\)};
+				%     \node[leftlabel,code] at (11.04,\yy) {\acct};
+				%     \node[anchor=east] at (14.79,\yy) {\(\new\)};
+				%   }
+			%   \draw[draw=Teal,line width=1.5pt] (1.03,3.40)--(1.03,4.94);
+			%   \draw[draw=Teal,line width=1.5pt] (10.82,3.40)--(10.82,4.94);
+			%   \node[align=center,medium,text=Teal] at (8,4.15) {A pays B\\5 units};
+			%   \node at (8,1.58) {The proof checks each amount and the sequence of balance updates.};
+			% \end{slidepicture}
+		% \note{2 minutes. The public state roots bind the balances before and after a
+			%   batch. Zoom in on a single transfer: A is debited and B is credited. A range
+			%   lookup can certify an amount, while the execution proof must also enforce
+			%   authorization, arithmetic, and the consistency of the RAM reads and writes.
+			%   The unchanged account gives a first glimpse of the sparse-access regime.
+			%   A real rollup statement also binds its specified batch data.}
+		% \end{frame}
+	
+	% % 08 -------------------------------------------------------------------
+	
 	\begin{frame}{Why a zkVM cares}
 		\begin{slidepicture}{\paperref{2023/1217}{Arun et al., Jolt}\refgap\joltbook}
 			\node[leftlabel,text=Muted] at (1.12,6.95)
