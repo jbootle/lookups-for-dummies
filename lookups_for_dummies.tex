@@ -1,4 +1,5 @@
-% Lookup Arguments for Dummies
+% !TeX program = pdflatex
+% Lookup Arguments and Applications to Verifiable Execution
 % A self-contained 16:9 Beamer talk. All diagrams are editable TikZ.
 %
 % Presentation: compile this file twice with pdfLaTeX, or run
@@ -26,11 +27,11 @@
 % \usepackage{pgfpages}
 % \setbeameroption{show notes on second screen=right}
 
-\title{Lookup Arguments for Dummies}
+\title{Lookup Arguments and Applications to Verifiable Execution}
 \author{Jonathan Bootle and Sikhar Patranabis}
 \institute{Foundations of Cryptography, IBM Research}
 \date{}
-\hypersetup{pdftitle={Lookup Arguments for Dummies},
+\hypersetup{pdftitle={Lookup Arguments and Applications to Verifiable Execution},
 	pdfdisplaydoctitle=true}
 
 % Shared typography and colors. Teal marks selected or authenticated data.
@@ -83,13 +84,13 @@
 {\begin{tikzpicture}[remember picture,overlay]
 		\begin{scope}[shift={(current page.south west)},x=1cm,y=1cm]}
 		{\end{scope}\end{tikzpicture}}
-\newenvironment{slidepicture}[1]
+\newenvironment{slidepicture}[2][]
 {\begin{pagepicture}
-		\node[leftlabel,font=\sffamily\bfseries\deckfont{22}{25}]
+		\node[leftlabel,font=\sffamily\bfseries\deckfont{22}{25},#1]
 		at (.80,8.02) {\insertframetitle};
 		\draw[hair] (.82,.66) -- (15.18,.66);
 		\node[leftlabel,text=Muted,font=\sffamily\deckfont{7.2}{8.6}]
-		at (.82,.34) {#1};
+		at (.82,.34) {#2};
 		\node[anchor=east,text=Muted,font=\sffamily\deckfont{8}{9}]
 		at (15.18,.34) {\insertframenumber\,/\,\inserttotalframenumber};}
 	{\end{pagepicture}}
@@ -114,11 +115,11 @@
 	\section{From SNARKs to lookups}
 	
 	% 01 -------------------------------------------------------------------
-	\begin{frame}[plain]{Lookup Arguments for Dummies}
+	\begin{frame}[plain]{Lookup Arguments and Applications to Verifiable Execution}
 		\begin{pagepicture}
 			\fill[Ink] (0,0) rectangle (16,9);
 			\node[leftlabel,text=white,font=\sffamily\bfseries\deckfont{27}{32}]
-			at (.90,5.86) {Lookup Arguments\\for Dummies};
+			at (.90,5.86) {Lookup Arguments\\and Applications to\\Verifiable Execution};
 			\node[leftlabel,text=white,font=\sffamily\bfseries\deckfont{14}{17}]
 			at (.94,1.88) {\insertauthor};
 			\node[leftlabel,text=Mint] at (.94,1.24) {\insertinstitute};
@@ -149,60 +150,285 @@
 	\end{frame}
 	
 	% 02 -------------------------------------------------------------------
-	\begin{frame}{What does a SNARK prove?}
-		\begin{slidepicture}{\href{https://z.cash/learn/what-are-zk-snarks/}{Zcash, zk-SNARKs}\refgap
-				\href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{Ethereum, validity rollups}}
-			\node[font=\deckfont{18}{21}] at (8,6.65)
-			{\(\exists\,w \quad R(x,w)=1\)};
-			\node[big] at (3.35,4.98) {Prover};
-			\node[big] at (12.65,4.98) {Verifier};
-			\draw[activeedge] (4.70,5.00)--(11.08,5.00);
-			\node[fill=white,inner xsep=3mm,text=Teal] at (7.90,5.00) {one short proof \(\pi\)};
-			\node[smalltype,align=center,text=Muted] at (3.35,4.22) {public input \(x\)\\and witness \(w\)};
-			\node[smalltype,align=center,text=Muted] at (12.65,4.22) {public input \(x\)\\and verification key};
-			\node[text=Teal,medium] at (8,2.66) {Succinct Non-interactive Argument of Knowledge};
-			\node[text=Slate] at (8,1.65) {Deployed in shielded payments and blockchain validity rollups.};
+	\begin{frame}{SNARK}{Succinct Non-interactive Argument of Knowledge}
+		\begin{slidepicture}{}
+			\node[leftlabel,text=Slate,font=\sffamily\deckfont{14}{17}]
+			at (.80,7.24) {\insertframesubtitle};
+			\node[font=\deckfont{18}{21}] at (8,6.16)
+			{\(\displaystyle
+				\exists\,\underbrace{w}_{\makebox[0pt]{\sffamily\deckfont{10}{12}\color{Teal}witness}}
+				\quad\text{\sffamily\deckfont{13}{16}such that}\quad R\bigl(
+				\underbrace{x}_{\makebox[0pt]{\sffamily\deckfont{10}{12}\color{Teal}public statement}},
+				w\bigr)=1\)};
+			\node[big] at (3.10,4.82) {Prover};
+			\node[big] at (12.90,4.82) {Verifier};
+			\draw[activeedge] (4.51,4.82)--(11.34,4.82);
+			\node[fill=white,inner xsep=3mm,text=Teal] at (7.92,4.82) {one short proof \(\pi\)};
+			\node[smalltype,text=Muted] at (3.10,4.15) {knows \(w\) for \(x\)};
+			\node[smalltype,text=Muted] at (12.90,4.15) {has \(x\) and a verification key};
+			
+			\draw[hair] (8.00,.91)--(8.00,3.61);
+			\node[medium,anchor=base west] at (1.01,3.21) {Succinctness};
+			\fill[Teal] (1.12,2.57) circle (.055);
+			\node[leftlabel,font=\deckfont{15}{18}] at (1.42,2.57)
+			{\(\lvert\pi\rvert\ll\lvert w\rvert\)};
+			\fill[Teal] (1.12,1.90) circle (.055);
+			\node[leftlabel] at (1.42,1.59)
+			{Verifier work \(\ll\) cost of checking\\
+				\(R(x,w)=1\) na\"ively.};
+			
+			\node[medium,anchor=base west] at (8.48,3.21) {Example proof sizes};
+			\node[lab,anchor=base west] at (8.48,2.45)
+			{\href{https://z.cash/learn/what-are-zk-snarks/}{Zcash Sapling}};
+			\node[medium,text=Teal,anchor=base east] at (15.04,2.45)
+			{\href{https://zips.z.cash/protocol/protocol.pdf\#page=119}{192 bytes}};
+			\node[leftlabel,smalltype] at (8.48,2.09)
+			{Groth16 for one shielded spend or output};
+			\node[lab,anchor=base west] at (8.48,1.42)
+			{\href{https://polygon.technology/blog/everything-you-wanted-to-know-about-polygon-zkevms-prover-but-were-too-afraid-to-ask}{Polygon zkEVM (Etrog)}};
+			\node[medium,text=Teal,anchor=base east] at (15.04,1.42)
+			{\href{https://pkg.go.dev/github.com/0xPolygon/cdk-contracts-tooling@v0.0.4/contracts/fep/etrog/polygonrollupmanager\#PolygonrollupmanagerTransactor.VerifyBatchesTrustedAggregator}{768 bytes}};
+			\node[leftlabel,smalltype] at (8.48,1.06)
+			{FFLONK for \href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{aggregated rollup batches}};
 		\end{slidepicture}
-		\note{3 minutes. The verifier checks one message. Completeness lets an honest
-			prover convince it. Knowledge soundness associates an accepting prover with
-			a witness, up to the security error. Succinct verification is measured against
-			the computation, with time for public input included. Zero knowledge adds
-			witness privacy. Zcash illustrates privacy. A rollup illustrates verifying a
-			batch through one proof.}
+		\note{3 minutes. Fix a public statement \(x\). The relation \(R\) specifies
+			what makes \(w\) a valid witness for it. Knowledge soundness means that
+			a witness can be extracted from a prover that convinces the verifier with
+			sufficient probability. Read \(\ll\) as \emph{much smaller} for a long
+			witness, a short public statement, and a costly relation check. Compare
+			sending \(\pi\) with sending \(w\), and verifying \(\pi\) with evaluating
+			\(R(x,w)\) directly. Zero knowledge adds witness privacy.
+			In Zcash Sapling, one Groth16 spend or output proof contains three encoded
+			curve points of \(48+96+48=192\) bytes. Polygon zkEVM wraps aggregated
+			execution proofs in a final FFLONK proof posted to Ethereum. The Etrog
+			rollup contract encodes this proof in 24 words of 32 bytes each. Both figures
+			measure the serialized proof itself. Public inputs and other transaction
+			data occupy separate fields.}
 	\end{frame}
 	
 	% 03 -------------------------------------------------------------------
-	\begin{frame}{What does a SNARK see?}
-		\begin{slidepicture}{\href{https://zcash.github.io/halo2/concepts/arithmetization.html}{Halo 2 Book, arithmetization}}
-			\node[lab,leftlabel] at (1.05,6.78) {Arithmetic over a finite field};
-			\foreach \name/\yy in {a/5.78,b/4.58,c/3.07}
-			\node[medium] at (1.32,\yy) {\(\name\)};
-			\node[gate] (mul) at (3.76,5.18) {\(\times\)};
-			\node[gate] (add) at (5.82,3.70) {\(+\)};
-			\draw[edge] (1.67,5.78)--(mul.155);
-			\draw[edge] (1.67,4.58)--(mul.205);
-			\draw[edge] (mul.east)--(4.70,5.18)--(add.125);
-			\node[smalltype,text=Teal] at (4.65,5.56) {\(t\)};
-			\draw[edge] (1.67,3.07)--(4.70,3.07)--(add.215);
-			\draw[activeedge] (add.east)--(7.10,3.70);
-			\node[medium,text=Teal] at (7.39,3.70) {\(y\)};
-			\draw[hair] (7.94,2.75)--(7.94,6.68);
-			\node[lab,leftlabel] at (8.75,6.66) {R1CS};
-			\node[leftlabel] at (8.75,5.92) {\(a\cdot b=t,\qquad 1\cdot(t+c)=y\)};
-			\node[lab,leftlabel] at (8.75,4.94) {A Plonkish multiplication row};
-			\foreach \xx/\val in {9.28/a,10.46/b,11.64/t}
-			\node[cell,minimum width=1.18cm] at (\xx,4.17) {\(\val\)};
-			\node[leftlabel,smalltype,text=Teal] at (12.64,4.17) {\(ab-t=0\)};
-			\node[medium,text=Teal] at (8,1.72) {Machine integers also need range and overflow constraints.};
+	\begin{frame}{Proving arithmetic-friendly computations}
+		\begin{slidepicture}{}
+			\node[leftlabel,text=Slate,font=\sffamily\deckfont{12}{13}] at (.82,7.06)
+			{General-purpose SNARKs are especially suited for\\
+				arithmetic-friendly computations, typically over a finite field.};
+			\begin{scope}[shift={(-.10,-.61)}]
+				\foreach \name/\yy in {a/5.78,b/4.58,c/3.07}
+				\node[medium] at (1.32,\yy) {\(\name\)};
+				\node[gate] (mul) at (3.76,5.18) {\(\times\)};
+				\node[gate] (add) at (5.82,3.70) {\(+\)};
+				\draw[edge] (1.67,5.78)--(mul.155);
+				\draw[edge] (1.67,4.58)--(mul.205);
+				\draw[edge] (mul.east)--(4.70,5.18)--(add.125);
+				\node[smalltype,text=Teal] at (4.65,5.56) {\(t\)};
+				\draw[edge] (1.67,3.07)--(4.70,3.07)--(add.215);
+				\draw[activeedge] (add.east)--(7.10,3.70);
+				\node[medium,text=Teal] at (7.39,3.70) {\(y\)};
+			\end{scope}
+			
+			\draw[hair] (8.00,1.53)--(8.00,6.12);
+			\node[leftlabel,font=\deckfont{21}{24}] at (8.58,5.60) {\(y=ab+c\)};
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (8.58,4.65)
+			{Rank-1 constraint system (R1CS)};
+			\node[leftlabel,text=Slate] at (8.58,3.99)
+			{\(L_1\cdot L_2=L_3\) for linear forms \(L_i\).};
+			
+			\node[leftlabel,lab] at (8.58,3.03) {Multiplication gate};
+			\node[leftlabel,font=\deckfont{17}{20},text=Teal] at (11.91,3.03) {\(a\cdot b=t\)};
+			\node[leftlabel,lab] at (8.58,2.10) {Addition gate};
+			\node[leftlabel,font=\deckfont{17}{20},text=Teal] at (11.91,2.10) {\(1\cdot(t+c)=y\)};
 		\end{slidepicture}
-		\note{2 minutes. R1CS expresses products of linear forms. A Plonkish
-			arithmetization uses gate constraints on witness columns and wiring between
-			rows. Show the same intermediate value appearing twice. Arithmetic in a
-			prime field wraps modulo the field characteristic. Unsigned word arithmetic
-			wraps modulo a power of two, so the encoding must account for that difference.}
+		\note{2 minutes. R1CS stands for rank-1 constraint system. Each constraint
+			equates a product of two linear forms to a third linear form. Trace the
+			wire \(t\) from the multiplication gate to the addition gate. Multiplying
+			by \(1\) puts the addition in the same constraint format. Substituting
+			\(t=ab\) into the second constraint recovers \(y=ab+c\). Ask how one
+			might express a gate whose output is specified by a table.}
 	\end{frame}
 	
+	
+	
+	
 	% 04 -------------------------------------------------------------------
+	
+	\begin{frame}{Examples of arithmetic-friendly computations}
+		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{19.5}{22}]{}
+			\draw[hair] (5.61,1.05)--(5.61,7.12);
+			\draw[hair] (10.39,1.05)--(10.39,7.12);
+			
+			% The middle input also feeds the top multiplication gate directly.
+			\begin{scope}[shift={(3.21,3.76)},
+				operand/.style={circle,draw=Slate,fill=white,line width=.75pt,
+					minimum size=7.3mm,font=\deckfont{13}{15}},
+				operation/.style={gate,minimum size=7.3mm,font=\deckfont{17}{19}}]
+				\node[operand] (wOne) at (-1.12,0) {\(w_1\)};
+				\node[operand] (wTwo) at (0,0) {\(w_2\)};
+				\node[operand] (one) at (1.12,0) {\(1\)};
+				\node[operation] (leftSum) at (-.56,.98) {\(+\)};
+				\node[operation] (rightSum) at (.56,.98) {\(+\)};
+				\node[operation] (product) at (0,1.96) {\(\times\)};
+				\node[operand,draw=Teal,text=Teal] (target) at (0,2.94) {\(10\)};
+				\draw[edge] (wOne)--(leftSum);
+				\draw[edge] (wTwo)--(leftSum);
+				\draw[edge] (wTwo)--(rightSum);
+				\draw[edge] (one)--(rightSum);
+				\draw[edge] (leftSum)--(product);
+				\draw[edge] (wTwo)--(product);
+				\draw[edge] (rightSum)--(product);
+				\draw[edge] (product)--(target);
+			\end{scope}
+			
+			% Each square matrix acts on the same witness vector.
+			\begin{scope}[shift={(8,5.22)}]
+				\foreach \offset/\matname in {-1.57/A,0/B,1.57/C}{
+					\begin{scope}[shift={(\offset,0)}]
+						\draw[draw=Teal,fill=Ice,line width=.75pt]
+						(-.56,-.40) rectangle (.23,.39);
+						\node[font=\deckfont{15}{17}] at (-.165,-.005) {\(\matname\)};
+						\draw[draw=Blue,fill=Sky,line width=.75pt]
+						(.28,-.53) rectangle (.57,.39);
+						\node[font=\deckfont{11}{13}] at (.425,-.07) {\(\vec z\)};
+					\end{scope}
+				}
+				\node[font=\deckfont{14}{16}] at (-.785,0) {\(\circ\)};
+				\node[font=\deckfont{14}{16}] at (.785,0) {\(=\)};
+				\node[smalltype,text=Slate] at (0,-1.00) {\(\circ\) is the entrywise product};
+			\end{scope}
+			
+			\node[anchor=base,font=\deckfont{13}{16}] at (12.79,5.20)
+			{\(\displaystyle
+				\underbrace{\sum_{i,j} a_{ij}z_i z_j}_{\text{\sffamily\color{Teal}quadratic}}
+				+\underbrace{\vphantom{\sum_{i,j}}\sum_i b_i z_i}_{\text{\sffamily\color{Teal}linear}}=c
+				\)};
+			
+			\begin{scope}[captiontitle/.style={anchor=base,font=\sffamily\bfseries\deckfont{13}{15}},
+				captiontext/.style={anchor=north,align=center,smalltype,text=Slate}]
+				\node[captiontitle] at (3.21,2.57) {Circuit satisfiability};
+				\node[captiontext] at (3.21,2.16)
+				{\(N\) gates over a ring \(R\).\\Can the circuit output \(10\)?};
+				\node[captiontitle] at (8,2.57) {R1CS};
+				\node[captiontext] at (8,2.16)
+				{For \(A,B,C\in R^{N\times N}\), find\\\(\vec z\in R^N\) satisfying all rows.};
+				\node[captiontitle] at (12.79,2.57) {Quadratic equations};
+				\node[captiontext] at (12.79,2.16)
+				{For fixed \(a_{ij},b_i,c\in R\),\\find a solution \(\vec z\in R^N\).};
+			\end{scope}
+		\end{slidepicture}
+		\note{1 minute. Each example asks for a satisfying assignment over a ring
+			\(R\). A general circuit can have \(N\) gates. Here the middle wire carries
+			\(w_2\) directly into the product, so the output is
+			\((w_1+w_2)w_2(w_2+1)\). For example, \(w_1=4\) and \(w_2=1\) give \(10\).
+			In the middle, \(A\), \(B\), and \(C\) act on the same vector. Each row
+			checks a product of two linear forms against a third. On the right the
+			coefficients are fixed, and the indices run from \(1\) to \(N\). The next
+			slide asks how to certify membership in a table.}
+	\end{frame}
+	
+	
+	\begin{frame}{Not all computations are arithmetic friendly!}
+		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{18.5}{21}]{}
+			\draw[hair] (5.61,1.05)--(5.61,7.12);
+			\draw[hair] (10.39,1.05)--(10.39,7.12);
+			
+			% One transfer touches two rows of the balance table.
+			\begin{scope}[shift={(3.21,0)}]
+				\node[lab,text=Teal] at (0,6.62) {Alice pays Bob \(5\)};
+				\node[leftlabel,lab] at (-1.90,5.93) {Account};
+				\node[lab] at (.26,5.93) {Before};
+				\node[lab] at (1.55,5.93) {After};
+				\draw[hair] (-1.98,5.61)--(1.98,5.61);
+				\fill[Ice] (1.07,4.17) rectangle (2.02,5.58);
+				\foreach \acct/\old/\new/\yy in {Alice/13/8/5.24,Bob/10/15/4.52}{
+					\node[leftlabel] at (-1.90,\yy) {\acct};
+					\node at (.26,\yy) {\(\old\)};
+					\node[text=Teal] at (1.55,\yy) {\(\new\)};
+				}
+				\node[leftlabel,text=Muted] at (-1.90,3.79) {Carol};
+				\node[text=Muted] at (.26,3.79) {\(42\)};
+				\node[text=Muted] at (1.55,3.79) {\(42\)};
+			\end{scope}
+			
+			% The filled dots are the centered integer coefficients of the remainder.
+			\begin{scope}[shift={(8,0)}]
+				\node[lab] at (0,6.62) {Range checks};
+				\node at (0,5.88) {\(r(X)=-2+X+3X^2\)};
+				\fill[Ice,rounded corners=2pt] (-1.84,4.75) rectangle (1.84,5.12);
+				\draw[wire] (-1.62,4.94)--(1.62,4.94);
+				\foreach \k in {-3,-2,...,3}{
+					\node[font=\sffamily\deckfont{9}{11},text=Slate]
+					at (.54*\k,4.50) {\(\k\)};
+					\draw[draw=Teal,fill=white,line width=.65pt] (.54*\k,4.94) circle (1.8pt);
+				}
+				\foreach \k in {-2,1,3}
+				\fill[Teal] (.54*\k,4.94) circle (3.4pt);
+				\node[text=Teal] at (0,3.79) {\(\|r\|_\infty=\max_i |r_i|\le 3\)};
+			\end{scope}
+			
+			% The verifier sees the proof and requirements. The inventory stays private.
+			\begin{scope}[shift={(12.79,0)}]
+				\node[lab] at (-1.44,6.62) {Private \(B\)};
+				\node[lab] at (1.00,6.62) {Public policy};
+				\draw[draw=Slate,fill=Mist,line width=.85pt,line join=round]
+				(-1.97,4.64)--(-1.97,6.04)--(-1.29,6.04)--
+				(-1.03,5.78)--(-1.03,4.64)--cycle;
+				\draw[draw=Slate,line width=.65pt]
+				(-1.29,6.04)--(-1.29,5.78)--(-1.03,5.78);
+				\foreach \yy in {5.62,5.42,5.22}
+				\draw[draw=Slate,line width=1.8pt,line cap=round] (-1.79,\yy)--(-1.37,\yy);
+				\draw[draw=Teal,line width=1pt] (-1.27,4.90)--(-1.27,5.06)
+				arc[start angle=180,end angle=0,radius=.115]--(-1.04,4.90);
+				\draw[draw=Teal,fill=Ice,line width=.85pt,rounded corners=1.4pt]
+				(-1.36,4.57) rectangle (-.95,4.91);
+				\fill[Teal] (-1.155,4.74) circle (1.1pt);
+				\draw[activeedge] (-.79,5.32)--(-.14,5.32);
+				\node[smalltype,text=Teal] at (-.50,5.89) {\(\pi_{\mathsf{ZK}}\)};
+				\foreach \yy/\param in {5.59/ML-KEM-768,4.94/ML-DSA-65}{
+					\node[text=Teal] at (.03,\yy) {\(\checkmark\)};
+					\node[leftlabel,smalltype] at (.25,\yy) {\param};
+				}
+				\node[smalltype,text=Slate] at (0,3.79) {Public commitment to \(B\)};
+			\end{scope}
+			
+			\begin{scope}[
+				captiontitle/.style={anchor=base,font=\sffamily\bfseries\deckfont{13}{15}},
+				captiontext/.style={anchor=north,align=center,text=Slate,font=\sffamily\deckfont{9.5}{11}},
+				sources/.style={anchor=base,text=Teal,font=\sffamily\deckfont{8}{9.5}}]
+				\node[captiontitle] at (3.21,2.84) {Blockchain rollups};
+				\node[captiontext] at (3.21,2.48)
+				{Prove consistency of account\\balances across transactions.};
+				\node[sources] at (3.21,1.12)
+				{[\href{https://ethereum.org/en/developers/docs/scaling/zk-rollups/}{Ethereum}, \paperref{2024/840}{DGPPS'24}, \paperref{2026/471}{BGPS'26}]};
+				
+				\node[captiontitle] at (8,2.84) {Verifiable FHE};
+				\node[captiontext] at (8,2.48)
+				{Used extensively in modern\\FHE schemes such as CKKS.};
+				\node[sources] at (8,1.12) {[\paperref{2025/286}{CCCFGS'25}]};
+				
+				\node[captiontitle] at (12.79,2.84) {Private CBOM};
+				\node[captiontext] at (12.79,2.48)
+				{Verify compliant entries in a\\private crypto bill of materials.};
+				\node[sources] at (12.79,1.12)
+				{[\href{https://cyclonedx.org/capabilities/cbom/}{CycloneDX}, NIST
+					\href{https://csrc.nist.gov/pubs/fips/203/final}{FIPS 203}/\href{https://csrc.nist.gov/pubs/fips/204/final}{204}]};
+			\end{scope}
+		\end{slidepicture}
+		\note{2 minutes. Alice pays Bob five units. The arithmetic is simple. The RAM
+			proof establishes that each read used the latest balance for that account.
+			Fully homomorphic encryption permits computation on ciphertexts. CKKS
+			repeatedly rescales by rounding coefficients. For a toy division
+			by seven, write \(u_i=7v_i+r_i\). Proving \(r_i\in\{-3,\ldots,3\}\)
+			for every coefficient proves that each \(v_i\) is the nearest integer to
+			\(u_i/7\). The three filled dots show the coefficients of \(r(X)\).
+			For a proprietary CBOM \(B\), publish a hiding commitment \(C\) and
+			the required entries. Prove in zero knowledge that you know an opening
+			of \(C\) to an inventory containing both the specified KEM and signature
+			records. This example policy selects parameter sets from FIPS 203 and 204.
+			A related application to software inventories is
+			\href{https://doi.org/10.1145/3832783.3834432}{VeriSBOM}.}
+	\end{frame}
+	
+	
+	
 	\begin{frame}{What does a lookup prove?}
 		\begin{slidepicture}{\paperref{2020/315}{Gabizon and Williamson, Plookup}\refgap
 				\paperref{2023/1217}{Arun et al., Jolt}}
@@ -799,7 +1025,7 @@
 			\only<2->{%
 				\node[medium,text=Teal] at (8,1.57) {Twist catches the stale load at address \(A\).};
 			}
-		\end{slidepicture} 
+		\end{slidepicture}
 		\note{4 minutes, followed by 5 minutes for questions. Start with the three
 			generic obligations. A general-purpose SNARK can express the residual
 			transition constraints. The lookup and memory checks must bind to the same
@@ -815,3 +1041,6 @@
 	\end{frame}
 	
 \end{document}
+
+
+
