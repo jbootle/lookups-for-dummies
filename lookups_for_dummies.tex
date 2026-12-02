@@ -216,65 +216,65 @@
 			\draw[hair] (5.61,1.05)--(5.61,6.20);
 			\draw[hair] (10.39,1.05)--(10.39,6.20);
 			\begin{scope}[yshift=-0.6cm]
-			
-			% The middle input also feeds the top multiplication gate directly.
-			\begin{scope}[shift={(3.21,3.56)},
-				operand/.style={circle,draw=Slate,fill=white,line width=.75pt,
-					minimum size=7.3mm,font=\deckfont{13}{15}},
-				operation/.style={gate,minimum size=7.3mm,font=\deckfont{17}{19}}]
-				\node[operand] (wOne) at (-1.12,0) {\(w_1\)};
-				\node[operand] (wTwo) at (0,0) {\(w_2\)};
-				\node[operand] (one) at (1.12,0) {\(1\)};
-				\node[operation] (leftSum) at (-.56,.98) {\(+\)};
-				\node[operation] (rightSum) at (.56,.98) {\(+\)};
-				\node[operation] (product) at (0,1.96) {\(\times\)};
-				\node[operand,draw=Teal,text=Teal] (target) at (0,2.94) {\(10\)};
-				\draw[edge] (wOne)--(leftSum);
-				\draw[edge] (wTwo)--(leftSum);
-				\draw[edge] (wTwo)--(rightSum);
-				\draw[edge] (one)--(rightSum);
-				\draw[edge] (leftSum)--(product);
-				\draw[edge] (wTwo)--(product);
-				\draw[edge] (rightSum)--(product);
-				\draw[edge] (product)--(target);
+				
+				% The middle input also feeds the top multiplication gate directly.
+				\begin{scope}[shift={(3.21,3.56)},
+					operand/.style={circle,draw=Slate,fill=white,line width=.75pt,
+						minimum size=7.3mm,font=\deckfont{13}{15}},
+					operation/.style={gate,minimum size=7.3mm,font=\deckfont{17}{19}}]
+					\node[operand] (wOne) at (-1.12,0) {\(w_1\)};
+					\node[operand] (wTwo) at (0,0) {\(w_2\)};
+					\node[operand] (one) at (1.12,0) {\(1\)};
+					\node[operation] (leftSum) at (-.56,.98) {\(+\)};
+					\node[operation] (rightSum) at (.56,.98) {\(+\)};
+					\node[operation] (product) at (0,1.96) {\(\times\)};
+					\node[operand,draw=Teal,text=Teal] (target) at (0,2.94) {\(10\)};
+					\draw[edge] (wOne)--(leftSum);
+					\draw[edge] (wTwo)--(leftSum);
+					\draw[edge] (wTwo)--(rightSum);
+					\draw[edge] (one)--(rightSum);
+					\draw[edge] (leftSum)--(product);
+					\draw[edge] (wTwo)--(product);
+					\draw[edge] (rightSum)--(product);
+					\draw[edge] (product)--(target);
+				\end{scope}
+				
+				% Each square matrix acts on the same witness vector.
+				\begin{scope}[shift={(8,5.22)}]
+					\foreach \offset/\matname in {-1.57/A,0/B,1.57/C}{
+						\begin{scope}[shift={(\offset,0)}]
+							\draw[draw=Teal,fill=Ice,line width=.75pt]
+							(-.56,-.40) rectangle (.23,.39);
+							\node[font=\deckfont{15}{17}] at (-.165,-.005) {\(\matname\)};
+							\draw[draw=Blue,fill=Sky,line width=.75pt]
+							(.28,-.53) rectangle (.57,.39);
+							\node[font=\deckfont{11}{13}] at (.425,-.07) {\(\vec z\)};
+						\end{scope}
+					}
+					\node[font=\deckfont{14}{16}] at (-.785,0) {\(\circ\)};
+					\node[font=\deckfont{14}{16}] at (.785,0) {\(=\)};
+					\node[smalltype,text=Slate] at (0,-1.00) {\(\circ\) is the entrywise product};
+				\end{scope}
+				
+				\node[anchor=base,font=\deckfont{13}{16}] at (12.79,5.20)
+				{\(\displaystyle
+					\underbrace{\sum_{i,j} a_{ij}z_i z_j}_{\text{\sffamily\color{Teal}quadratic}}
+					+\underbrace{\vphantom{\sum_{i,j}}\sum_i b_i z_i}_{\text{\sffamily\color{Teal}linear}}=c
+					\)};
+				
+				\begin{scope}[captiontitle/.style={anchor=base,font=\sffamily\bfseries\deckfont{13}{15}},
+					captiontext/.style={anchor=north,align=center,smalltype,text=Slate}]
+					\node[captiontitle] at (3.21,2.57) {Circuit satisfiability};
+					\node[captiontext] at (3.21,2.16)
+					{\(N\) gates over a ring \(R\).\\Can the circuit output \(10\)?};
+					\node[captiontitle] at (8,2.57) {R1CS};
+					\node[captiontext] at (8,2.16)
+					{For \(A,B,C\in R^{N\times N}\), find\\\(\vec z\in R^N\) satisfying all rows.};
+					\node[captiontitle] at (12.79,2.57) {Quadratic equations};
+					\node[captiontext] at (12.79,2.16)
+					{For fixed \(a_{ij},b_i,c\in R\),\\find a solution \(\vec z\in R^N\).};
+				\end{scope}
 			\end{scope}
-			
-			% Each square matrix acts on the same witness vector.
-			\begin{scope}[shift={(8,5.22)}]
-				\foreach \offset/\matname in {-1.57/A,0/B,1.57/C}{
-					\begin{scope}[shift={(\offset,0)}]
-						\draw[draw=Teal,fill=Ice,line width=.75pt]
-						(-.56,-.40) rectangle (.23,.39);
-						\node[font=\deckfont{15}{17}] at (-.165,-.005) {\(\matname\)};
-						\draw[draw=Blue,fill=Sky,line width=.75pt]
-						(.28,-.53) rectangle (.57,.39);
-						\node[font=\deckfont{11}{13}] at (.425,-.07) {\(\vec z\)};
-					\end{scope}
-				}
-				\node[font=\deckfont{14}{16}] at (-.785,0) {\(\circ\)};
-				\node[font=\deckfont{14}{16}] at (.785,0) {\(=\)};
-				\node[smalltype,text=Slate] at (0,-1.00) {\(\circ\) is the entrywise product};
-			\end{scope}
-			
-			\node[anchor=base,font=\deckfont{13}{16}] at (12.79,5.20)
-			{\(\displaystyle
-				\underbrace{\sum_{i,j} a_{ij}z_i z_j}_{\text{\sffamily\color{Teal}quadratic}}
-				+\underbrace{\vphantom{\sum_{i,j}}\sum_i b_i z_i}_{\text{\sffamily\color{Teal}linear}}=c
-				\)};
-			
-			\begin{scope}[captiontitle/.style={anchor=base,font=\sffamily\bfseries\deckfont{13}{15}},
-				captiontext/.style={anchor=north,align=center,smalltype,text=Slate}]
-				\node[captiontitle] at (3.21,2.57) {Circuit satisfiability};
-				\node[captiontext] at (3.21,2.16)
-				{\(N\) gates over a ring \(R\).\\Can the circuit output \(10\)?};
-				\node[captiontitle] at (8,2.57) {R1CS};
-				\node[captiontext] at (8,2.16)
-				{For \(A,B,C\in R^{N\times N}\), find\\\(\vec z\in R^N\) satisfying all rows.};
-				\node[captiontitle] at (12.79,2.57) {Quadratic equations};
-				\node[captiontext] at (12.79,2.16)
-				{For fixed \(a_{ij},b_i,c\in R\),\\find a solution \(\vec z\in R^N\).};
-			\end{scope}
-					\end{scope}
 		\end{slidepicture}
 		\note{2 minutes. Each example asks for a satisfying assignment over a ring \(R\). A general circuit can have \(N\) gates. Here the middle wire carries \(w_2\) directly into the product, so the output is \((w_1+w_2)w_2(w_2+1)\). For example, \(w_1=4\) and \(w_2=1\) give \(10\). In the middle, \(A\), \(B\), and \(C\) act on the same vector. R1CS stands for rank-1 constraint system: each row equates a product of two linear forms to a third linear form. On the right the coefficients are fixed, and the indices run from \(1\) to \(N\). Ask how one might express a gate whose output is specified by a table.}
 	\end{frame}
@@ -284,7 +284,7 @@
 		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{18.5}{21}]{}
 			\draw[hair] (5.61,1.05)--(5.61,7.12);
 			\draw[hair] (10.39,1.05)--(10.39,7.12);
-
+			
 			% Lattice: ML-KEM compression is one fixed table, shared by every coefficient.
 			\begin{scope}[shift={(3.21,0)}]
 				\node[lab,text=Teal] at (0,6.62) {Quantized GELU};
@@ -298,7 +298,7 @@
 				\draw[draw=Slate,line width=.9pt] plot coordinates {(-0.900,4.098) (-0.870,4.097) (-0.840,4.096) (-0.810,4.095) (-0.780,4.093) (-0.750,4.091) (-0.720,4.089) (-0.690,4.086) (-0.660,4.083) (-0.630,4.079) (-0.600,4.075) (-0.570,4.070) (-0.540,4.064) (-0.510,4.058) (-0.480,4.052) (-0.450,4.045) (-0.420,4.038) (-0.390,4.031) (-0.360,4.024) (-0.330,4.018) (-0.300,4.013) (-0.270,4.009) (-0.240,4.007) (-0.210,4.007) (-0.180,4.009) (-0.150,4.015) (-0.120,4.024) (-0.090,4.037) (-0.060,4.054) (-0.030,4.075) (0.000,4.100) (0.030,4.130) (0.060,4.164) (0.090,4.202) (0.120,4.244) (0.150,4.290) (0.180,4.339) (0.210,4.392) (0.240,4.447) (0.270,4.504) (0.300,4.563) (0.330,4.623) (0.360,4.684) (0.390,4.746) (0.420,4.808) (0.450,4.870) (0.480,4.932) (0.510,4.993) (0.540,5.054) (0.570,5.115) (0.600,5.175) (0.630,5.234) (0.660,5.293) (0.690,5.351) (0.720,5.409) (0.750,5.466) (0.780,5.523) (0.810,5.580) (0.840,5.636) (0.870,5.692) (0.900,5.748)};
 				\fill[Teal] (-0.900,4.098) circle (1.3pt); \fill[Teal] (-0.600,4.075) circle (1.3pt); \fill[Teal] (-0.300,4.013) circle (1.3pt); \fill[Teal] (0.000,4.100) circle (1.3pt); \fill[Teal] (0.300,4.563) circle (1.3pt); \fill[Teal] (0.600,5.175) circle (1.3pt); \fill[Teal] (0.900,5.748) circle (1.3pt);
 			\end{scope}
-
+			
 			% Blockchain: one five-bit Keccak chi column is a 32-row table.
 			\begin{scope}[shift={(8,0)}]
 				\node[lab,text=Teal] at (0,6.62) {Keccak \(\chi\) on five bits};
@@ -331,7 +331,7 @@
 				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (1.2,3.45) {1};
 			\end{scope}
 			\end{scope}
-
+			
 			% The verifier sees the proof and requirements. The inventory stays private.
 			\begin{scope}[shift={(12.79,0)}]
 				\node[lab] at (-1.44,6.62) {Private \(B\)};
@@ -356,7 +356,7 @@
 				}
 				\node[smalltype,text=Slate] at (0,3.79) {Public commitment to \(B\)};
 			\end{scope}
-
+			
 			\begin{scope}[
 				captiontitle/.style={anchor=base,font=\sffamily\bfseries\deckfont{13}{15}},
 				captiontext/.style={anchor=north,align=center,text=Slate,font=\sffamily\deckfont{9.5}{11}},
@@ -365,14 +365,14 @@
 				\node[captiontext] at (3.21,2.48)
 				{Apply GELU to 8-bit\\inputs; one 256-row table.};
 				\node[sources] at (3.21,1.12)
-				{zkLLM [SLZ'24]};
-
+				{[\href{https://csrc.nist.gov/pubs/fips/203/final}{FIPS 203}]};
+				
 				\node[captiontitle] at (8,2.84) {Keccak-256 hashing};
 				\node[captiontext] at (8,2.48)
 				{Hashes Ethereum addresses\\and storage slots.};
 				\node[sources] at (8,1.12)
 				{[\href{https://keccak.team/keccak.html}{Keccak}, \href{https://ethereum.org/en/developers/docs/}{Ethereum}]};
-
+				
 				\node[captiontitle] at (12.79,2.84) {Private CBOM};
 				\node[captiontext] at (12.79,2.48)
 				{Verify compliant entries in a\\private crypto bill of materials.};
@@ -818,81 +818,240 @@
 			Sparse encodings and specialized protocols exploit its structure.}
 	\end{frame}
 	
-	% 15 -------------------------------------------------------------------
-	\begin{frame}{LogUp counts repeated queries}
-		\begin{slidepicture}{\paperref{2022/1530}{Hab\"ock, Multivariate lookups based on logarithmic derivatives}}
-			\node[leftlabel,medium] at (1.08,6.55) {Queries};
-			\node[leftlabel] at (5.30,6.55) {\(Q=(\textcolor{Teal}{5},\,23,\,7,\,\textcolor{Teal}{5})\)};
-			\node[leftlabel,lab] at (1.10,5.22) {Table row \(T_j\)};
-			\node[leftlabel,lab] at (1.10,4.25) {Multiplicity \(m_j\)};
-			\foreach \xx/\val/\cnt in {5.90/2/0,8.15/5/2,10.40/7/1,12.65/23/1}{
-				\node[cell,minimum width=2.10cm] at (\xx,5.22) {\(\val\)};
-				\node[cell,fill=Mist,minimum width=2.10cm] at (\xx,4.25) {\(\cnt\)};
-			}
-			\node[cell,chosen,minimum width=2.10cm] at (8.15,4.25) {\(2\)};
-			\only<2->{%
-				\draw[hair] (1.10,3.46)--(14.90,3.46);
-				\node[font=\deckfont{16}{19},text=Teal] at (8,2.40)
-				{\(\displaystyle \sum_{i=1}^{k}\frac{1}{z-Q_i}
-					=\sum_{j=1}^{N}\frac{m_j}{z-T_j}\)};
-				\node[smalltype,text=Muted] at (8,1.29)
-				{Commit to the counts first. Check the identity at a random challenge \(z\).};
-			}
+	\begingroup
+	\definecolor{LogUpQuery}{RGB}{202,238,251}
+	\definecolor{LogUpTable}{RGB}{242,207,238}
+	\definecolor{LogUpOrange}{RGB}{233,113,50}
+	\tikzset{
+		logup formula/.style={draw=Ink,line width=.8pt,inner xsep=4mm,
+			inner ysep=2mm,font=\deckfont{16}{19}},
+		logup equivalence/.style={draw=Slate,line width=.65pt,rounded corners=2.5mm,
+			inner xsep=4.5mm,inner ysep=2.7mm,font=\sffamily\deckfont{12}{15}},
+		logup arrow/.style={draw=Ink,line width=1.45pt,-{Stealth[length=3mm,width=2.1mm]}}
+	}
+	
+	% 13 -- Encode the query and table as polynomials (reference page 16).
+	\begin{frame}{LogUp [Habock22]}
+		\begin{slidepicture}{\paperref{2022/1530}{U. Hab\"ock, Multivariate lookups based on logarithmic derivatives (2022)}}
+			\node[lab] at (2.38,6.29) {Query};
+			\node[lab] at (4.02,6.60) {Table};
+			\begin{scope}[shift={(0,4.98)}]
+				\draw[draw=Ink,fill=LogUpQuery,line width=.8pt]
+				(1.99,-.93) rectangle (2.77,.93);
+				\foreach \yy in {-.31,.31}
+				\draw[draw=Ink,line width=.55pt] (1.99,\yy)--(2.77,\yy);
+				\foreach \i/\yy in {1/.62,2/0,3/-.62}
+				\node[font=\deckfont{14}{16}] at (2.38,\yy) {\(a_{\i}\)};
+				\draw[draw=Blue,line width=.75pt] (1.90,.93)--(1.78,.93)--(1.78,-.93)--(1.90,-.93);
+				\node[anchor=east] at (1.67,0) {\(\FF^M\)};
+				
+				\node[font=\deckfont{18}{20}] at (3.20,0) {\(\subseteq\)};
+				
+				\draw[draw=Ink,fill=LogUpTable,line width=.8pt]
+				(3.63,-1.24) rectangle (4.41,1.24);
+				\foreach \yy in {-.62,0,.62}
+				\draw[draw=Ink,line width=.55pt] (3.63,\yy)--(4.41,\yy);
+				\foreach \j/\yy in {1/.93,2/.31,3/-.31,4/-.93}
+				\node[font=\deckfont{14}{16}] at (4.02,\yy) {\(b_{\j}\)};
+				\draw[draw=Blue,line width=.75pt] (4.50,1.24)--(4.62,1.24)--(4.62,-1.24)--(4.50,-1.24);
+				\node[anchor=west] at (4.72,0) {\(\FF^N\)};
+			\end{scope}
+			
+			\draw[logup arrow] (5.65,5.40)--(7.77,5.40);
+			\node[lab,text=LogUpOrange!78!Ink] at (6.71,5.81) {Arithmetize};
+			\node[logup formula,fill=LogUpQuery,minimum width=4.90cm] at (10.77,6.32)
+			{\(\displaystyle Q(x)=\prod_{i\in[M]}(x-a_i)\)};
+			\node[logup formula,fill=LogUpTable,minimum width=4.90cm] at (10.77,4.52)
+			{\(\displaystyle T(x)=\prod_{j\in[N]}(x-b_j)^{m_j}\)};
+			\node at (14.45,5.40) {\(\in\FF[x]\)};
+			\node[smalltype,text=Slate] at (10.77,3.19)
+			{\(m_j\) counts the queries matched to table row \(j\).};
+			
+			\node[logup equivalence] at (8,1.65)
+			{\(Q(x)\equiv T(x)\) for some \(\mathbf m\in\mathbb Z_{\ge0}^{N}\)
+				\(\quad\Longleftrightarrow\quad\)
+				\(\mathbf a\) is a valid lookup into \(\mathbf b\).};
 		\end{slidepicture}
-		\note{4 minutes. Have the audience supply the counts in table order. Group
-			equal denominators on the left to explain the term \(2/(z-5)\) on the right.
-			For fixed commitments, a missing value gives an unmatched pole, and a
-			rational identity test at a random field element detects the discrepancy
-			with high probability. In this illustration take a field of characteristic
-			greater than \(k\), a sufficiently large challenge domain, and exclude poles
-			or account for them in the error. A polynomial IOP enforces the identity
-			succinctly. Direct field LogUp still takes table-linear work for the counts.}
+		\note{1 minute. Each query contributes one monic linear factor. In the
+			preceding example, queries \((5,23,7,5)\) and table \((2,5,7,23)\)
+			give row counts \((0,2,1,1)\). Both sides contain the factor \(x-5\)
+			twice. For repeated table values, assign each query to one matching
+			row. Conversely, if the products agree, each query root occurs among
+			the table roots.}
 	\end{frame}
+	
+	% 14 -- Take the formal logarithmic derivative (reference page 17).
+	\begin{frame}{LogUp [Habock22]}
+		\begin{slidepicture}{\paperref{2022/1530}{U. Hab\"ock, Multivariate lookups based on logarithmic derivatives (2022)}}
+			\node[anchor=east,smalltype,text=Slate] at (15.12,8.00) {\(\operatorname{char}(\FF)>M\)};
+			\node[logup formula,fill=LogUpQuery,minimum width=5.10cm] at (4.08,6.35)
+			{\(\displaystyle Q(x)=\prod_{i\in[M]}(x-a_i)\)};
+			\node[logup formula,fill=LogUpTable,minimum width=5.10cm] at (11.92,6.35)
+			{\(\displaystyle T(x)=\prod_{j\in[N]}(x-b_j)^{m_j}\)};
+			\node[smalltype,text=Slate] at (11.92,5.37) {\(m_j\) is the multiplicity of row \(j\).};
+			\draw[logup arrow] (4.08,5.12)--(4.08,4.02);
+			\draw[logup arrow] (11.92,5.12)--(11.92,4.02);
+			\node[lab] at (8,5.00) {Logarithmic derivative};
+			\node[font=\deckfont{14}{17}] at (8,4.43)
+			{\(f\longmapsto f'/f\)};
+			\node[logup formula,fill=LogUpQuery,minimum width=5.10cm] at (4.08,3.17)
+			{\(\displaystyle A(x)=\sum_{i\in[M]}\frac{1}{x-a_i}\)};
+			\node[logup formula,fill=LogUpTable,minimum width=5.10cm] at (11.92,3.17)
+			{\(\displaystyle B(x)=\sum_{j\in[N]}\frac{m_j}{x-b_j}\)};
+			
+			\node[logup equivalence] at (8,1.65)
+			{\(A(x)\equiv B(x)\) for some \(\mathbf m\in\FF^{N}\)
+				\(\quad\Longleftrightarrow\quad\)
+				\(\mathbf a\) is a valid lookup into \(\mathbf b\).};
+		\end{slidepicture}
+		\note{2 minutes. The formal logarithmic derivative of \(f\) is \(f'/f\).
+			The product rule makes the logarithmic derivative of a product a sum.
+			A factor \(x-a_i\) contributes \(1/(x-a_i)\). A power
+			\((x-b_j)^{m_j}\) contributes \(m_j/(x-b_j)\). In the running example,
+			the two copies of \(1/(x-5)\) combine into \(2/(x-5)\).
+			The product used integer exponents. In the rational identity the
+			multiplicities appear as field elements, so the prover can supply
+			them as weights.}
+	\end{frame}
+	
+	% 15 -- State the field lemma and its uses (reference page 18).
+	\begin{frame}{LogUp [Habock22]}
+		\begin{slidepicture}{\paperref{2022/1530}{U. Hab\"ock, Multivariate lookups based on logarithmic derivatives, Lemma 5}}
+			\draw[draw=LogUpOrange,line width=1.35pt,rounded corners=5mm]
+			(.88,3.20) rectangle (15.12,7.13);
+			\node[leftlabel,medium] at (1.34,6.65) {LogUp lemma};
+			\node[anchor=east,smalltype,text=Slate] at (14.69,6.65)
+			{\(\operatorname{char}(\FF)>M\)};
+			\node[leftlabel] at (1.34,6.02)
+			{If some weights \(m_1,\ldots,m_N\in\FF\) satisfy the identity in \(\FF(x)\)};
+			
+			\node[font=\deckfont{17}{20}] (logupSums) at (8,4.97)
+			{\(\displaystyle =\sum_{i\in[M]}\frac{1}{x-a_i}
+				\;=\;\sum_{j\in[N]}\frac{m_j}{x-b_j}=\)};
+			\node[logup formula,fill=LogUpQuery,anchor=east,minimum width=1.63cm,
+			minimum height=.97cm] at ([xshift=-2mm]logupSums.west) {\(A(x)\)};
+			\node[logup formula,fill=LogUpTable,anchor=west,minimum width=1.63cm,
+			minimum height=.97cm] at ([xshift=2mm]logupSums.east) {\(B(x)\)};
+			
+			\node[leftlabel] at (1.34,3.76)
+			{then \(\mathbf a\in\FF^M\) is a valid lookup into \(\mathbf b\in\FF^N\).};
+			\node[leftlabel] at (1.06,2.60) {\(\bullet\)\quad Batching-friendly};
+			\node[leftlabel] at (1.06,1.94) {\(\bullet\)\quad Preprocessing-friendly};
+			\node[leftlabel,font=\sffamily\deckfont{9}{11},text=Muted] at (1.70,1.32)
+			{[Flookup, cq, cq+, LogUp-GKR, Locq, \(\mu\)-seek, LogSpartan, Logalookup, Logup*, Tassle]};
+		\end{slidepicture}
+		\note{1 minute. Suppose a value occurs among the queries and is missing
+			from the table. On the left it contributes a pole whose residue is its
+			occurrence count. This count lies between 1 and \(M\), so it stays
+			nonzero in the field. The right side has no pole there. Thus the two
+			rational functions cannot agree. A protocol can commit to the weights
+			and test the identity at a random challenge away from the poles. The
+			sum batches the queries, and constructions for a fixed table can reuse
+			preprocessed data across batches.}
+	\end{frame}
+	\endgroup
+	
+	% % 15 -------------------------------------------------------------------
+	% \begin{frame}{LogUp counts repeated queries}
+		% 	\begin{slidepicture}{\paperref{2022/1530}{Hab\"ock, Multivariate lookups based on logarithmic derivatives}}
+			% 		\node[leftlabel,medium] at (1.08,6.55) {Queries};
+			% 		\node[leftlabel] at (5.30,6.55) {\(Q=(\textcolor{Teal}{5},\,23,\,7,\,\textcolor{Teal}{5})\)};
+			% 		\node[leftlabel,lab] at (1.10,5.22) {Table row \(T_j\)};
+			% 		\node[leftlabel,lab] at (1.10,4.25) {Multiplicity \(m_j\)};
+			% 		\foreach \xx/\val/\cnt in {5.90/2/0,8.15/5/2,10.40/7/1,12.65/23/1}{
+				% 			\node[cell,minimum width=2.10cm] at (\xx,5.22) {\(\val\)};
+				% 			\node[cell,fill=Mist,minimum width=2.10cm] at (\xx,4.25) {\(\cnt\)};
+				% 		}
+			% 		\node[cell,chosen,minimum width=2.10cm] at (8.15,4.25) {\(2\)};
+			% 		\only<2->{%
+				% 			\draw[hair] (1.10,3.46)--(14.90,3.46);
+				% 			\node[font=\deckfont{16}{19},text=Teal] at (8,2.40)
+				% 			{\(\displaystyle \sum_{i=1}^{k}\frac{1}{z-Q_i}
+					% 				=\sum_{j=1}^{N}\frac{m_j}{z-T_j}\)};
+				% 			\node[smalltype,text=Muted] at (8,1.29)
+				% 			{Commit to the counts first. Check the identity at a random challenge \(z\).};
+				% 		}
+			% 	\end{slidepicture}
+		% 	\note{4 minutes. Have the audience supply the counts in table order. Group
+			% 		equal denominators on the left to explain the term \(2/(z-5)\) on the right.
+			% 		For fixed commitments, a missing value gives an unmatched pole, and a
+			% 		rational identity test at a random field element detects the discrepancy
+			% 		with high probability. In this illustration take a field of characteristic
+			% 		greater than \(k\), a sufficiently large challenge domain, and exclude poles
+			% 		or account for them in the error. A polynomial IOP enforces the identity
+			% 		succinctly. Direct field LogUp still takes table-linear work for the counts.}
+		% \end{frame}
 	
 	\section{Constructions and assumptions}
 	
 	% 16 -------------------------------------------------------------------
-	\begin{frame}{What does preprocessing buy?}
-		\begin{slidepicture}{\paperref{2020/315}{Plookup}\refgap
-				\paperref{2022/621}{Caulk}\refgap\paperref{2022/1763}{cq, Table 1}\refgap
-				\paperref{2022/1565}{Baloo, Table 1}}
-			\node[leftlabel,lab] at (.99,6.95) {Pairing-based constructions with a structured reference string};
-			\node[leftlabel] at (1.00,6.10) {Fixed table \(T\)};
-			\draw[edge] (3.77,6.11)--(5.02,6.11);
-			\node[align=center,text=Teal] at (7.19,6.11) {Reusable table data};
-			\draw[edge] (9.32,6.11)--(10.54,6.11);
-			\node[leftlabel] at (10.89,6.11) {Many online batches};
-			\node[leftlabel,lab] at (1.00,5.15) {Scheme};
-			\node[leftlabel,lab] at (3.54,5.15) {Table preprocessing};
-			\node[leftlabel,lab] at (7.43,5.15) {Online prover};
-			\node[leftlabel,lab] at (11.47,5.15) {Proof / verifier};
-			\draw[hair] (.96,4.83)--(15.06,4.83);
-			\node[leftlabel,medium] at (1.00,4.29) {Plookup};
-			\node[leftlabel,smalltype] at (3.54,4.29) {No lookup cache};
-			\node[leftlabel] at (7.43,4.29) {\(\widetilde O(N+k)\)};
-			\node[leftlabel,smalltype] at (11.47,4.29) {Constant proof\\2 pairings};
-			\only<2->{%
-				\draw[hair] (.96,3.76)--(15.06,3.76);
-				\node[leftlabel,medium] at (1.00,3.22) {Caulk};
-				\node[leftlabel] at (3.54,3.22) {\(O(N\log N)\)};
-				\node[leftlabel] at (7.43,3.22) {\(O(k^2+k\log N)\)};
-				\node[leftlabel,smalltype] at (11.47,3.22) {Constant proof\\4 pairings};
-				\fill[Ice] (.96,1.56) rectangle (15.06,2.65);
-				\node[leftlabel,medium,text=Teal] at (1.00,2.12) {cq};
-				\node[leftlabel] at (3.54,2.12) {\(O(N\log N)\)};
-				\node[leftlabel,text=Teal] at (7.43,2.12) {\(O(k\log k)\)};
-				\node[leftlabel,smalltype] at (11.47,2.12) {\(8G_1+3\FF\)\\5 pairings};
-			}
-			\node[smalltype,text=Muted,leftlabel] at (1.01,1.11) {\(N\) table rows, \(k\) queries. Pairing counts exclude other verifier work.};
-		\end{slidepicture}
-		\note{3 minutes. Compare static tables and a committed batch. The structured
-			reference string belongs to the cryptographic setup. The reusable lookup
-			data depend on the particular table. Plookup here uses KZG. The numbers are
-			representative costs for the listed versions and use the pairing-count
-			convention of the comparison tables. Caulk's verifier also uses field or
-			group operations, including an \(O(\log\log N)\) term. For cq the online bound is
-			\(O(k\log k)\) field operations and \(O(k)\) group operations. Its proof comprises
-			eight first-group elements and three field elements.}
+	\begin{frame}{LogUp: Classical Instantiations}
+		% Use the page canvas so this frame has room for the proof-size footnote.
+		\begin{pagepicture}
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{22}{25}] at (.80,8.02)
+			{\insertframetitle};
+			\node[leftlabel,lab] at (.99,6.95)
+			{Pairing-based constructions that require universal and updatable setup};
+			
+			% Place successive labels with equal gaps in reading order.
+			% Each arrow begins and ends just outside the adjacent text.
+			\begin{scope}[flow label/.style={text height=9pt,text depth=2.5pt}]
+				\node[flow label,anchor=west] (staticTable) at (1.00,6.10) {Static table \(T\)};
+				\node[flow label,anchor=west,text=Teal] (preprocessing)
+				at ([xshift=.85cm]staticTable.east) {Reusable (one-time) preprocessing};
+				\node[flow label,anchor=west] (onlineLookups)
+				at ([xshift=.85cm]preprocessing.east) {Online batched lookups};
+				\draw[edge,shorten <=1.4mm,shorten >=1.4mm] (staticTable.east)--(preprocessing.west);
+				\draw[edge,shorten <=1.4mm,shorten >=1.4mm] (preprocessing.east)--(onlineLookups.west);
+			\end{scope}
+			
+			\begin{scope}[leftlabel/.append style={anchor=base west}]
+				\node[leftlabel,lab] at (1.00,5.03) {Scheme};
+				\node[leftlabel,lab] at (3.36,5.03) {Proof size\textsuperscript{*}};
+				\node[leftlabel,lab] at (5.68,5.03) {Verification};
+				\node[leftlabel,lab] at (8.27,5.03) {Preprocessing};
+				\node[leftlabel,lab] at (11.93,5.03) {Online prover};
+				\draw[hair] (.96,4.81)--(15.06,4.81);
+				
+				\node[leftlabel,medium] at (1.00,4.16) {\paperref{2020/315}{Plookup}};
+				\node[leftlabel] at (3.36,4.16) {0.528\,KB};
+				\node[leftlabel,smalltype] at (5.68,4.16) {2 pairings};
+				\node[leftlabel,smalltype] at (8.27,4.16) {None};
+				\node[leftlabel] at (11.93,4.16) {\(\widetilde O(N+k)\)};
+				\only<2->{%
+					\draw[hair] (.96,3.76)--(15.06,3.76);
+					\node[leftlabel,medium] at (1.00,3.09) {\paperref{2022/621}{Caulk}};
+					\node[leftlabel] at (3.36,3.09) {0.896\,KB};
+					\node[leftlabel,smalltype] at (5.68,3.09) {4 pairings};
+					\node[leftlabel] at (8.27,3.09) {\(O(N\log N)\)};
+					\node[leftlabel] at (11.93,3.09) {\(O(k^2+k\log N)\)};
+					
+					\fill[Ice] (.96,1.62) rectangle (15.06,2.68);
+					\node[leftlabel,medium,text=Teal] at (1.00,2.02) {\paperref{2022/1763}{cq}};
+					\node[leftlabel,text=Teal] at (3.36,2.02) {0.480\,KB};
+					\node[leftlabel,smalltype] at (5.68,2.02) {5 pairings};
+					\node[leftlabel] at (8.27,2.02) {\(O(N\log N)\)};
+					\node[leftlabel,text=Teal] at (11.93,2.02) {\(O(k\log k)\)};
+				}
+			\end{scope}
+			
+			\node[anchor=north west,align=left,text=Muted,font=\sffamily\deckfont{9.3}{11.6}]
+			at (1.00,1.26)
+			{\textsuperscript{*}\,Proof sizes assume compressed BLS12-381 encodings.\\
+				\phantom{\textsuperscript{*}\,}All proof sizes are constant, independent of the table size \(N\) and query count \(k\).};
+		\end{pagepicture}
+		\note{3 minutes. The structured reference string is reusable across tables.
+			The preprocessing in the table prepares one particular table for future
+			batches. Plookup here uses KZG. The element counts are from
+			\paperref{2022/1565}{Baloo, Table 1}. With compressed BLS12-381 points,
+			\(G_1\) uses 48 bytes, \(G_2\) uses 96 bytes, and a scalar uses 32 bytes.
+			Plookup sends five \(G_1\) points and nine scalars, totaling 528 bytes.
+			Caulk sends fourteen \(G_1\) points, one \(G_2\) point and four scalars,
+			totaling 896 bytes. The cq proof sends eight \(G_1\) points and three
+			scalars, totaling 480 bytes. The verification column counts pairings.
+			Caulk also performs \(O(\log\log N)\) auxiliary verification work.
+			For cq, the online prover uses \(O(k\log k)\) field operations and
+			\(O(k)\) group operations.}
 	\end{frame}
 	
 	% 17 -------------------------------------------------------------------
@@ -1067,6 +1226,3 @@
 	\end{frame}
 	
 \end{document}
-
-
-
