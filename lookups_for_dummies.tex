@@ -146,7 +146,7 @@
 		\note{1 minute. Both queries ask for 5. The same table row witnesses both
 			memberships. Ask how a prover could certify an entire batch if the verifier
 			sees only a commitment to the queries and a digest of the table. Return to
-			this table for the four-query examples on slides 18 and 19.}
+			this table for the four-query examples on slides 19 and 20.}
 	\end{frame}
 	
 	% 02 -------------------------------------------------------------------
@@ -280,139 +280,6 @@
 	\end{frame}
 	
 	% Slide 4 -- revised headings and symbolic coefficient modulus q
-	\begin{frame}{Not all computations are arithmetic friendly!}
-		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{18.5}{21}]{}
-			\tikzset{
-				application/.style={anchor=base,font=\sffamily\bfseries\deckfont{12}{15}},
-				wrapped application/.style={application,anchor=center,align=center,text width=4.30cm,
-					execute at begin node={\hyphenpenalty=10000\relax}},
-				columnhead/.style={anchor=base,font=\sffamily\bfseries\deckfont{10}{12},text=Slate},
-				tablerow/.style={font=\ttfamily\deckfont{12.5}{15}},
-				detail/.style={font=\sffamily\deckfont{9.5}{12},text=Muted},
-				explanation/.style={anchor=north west,align=left,text=Ink,
-					text width=4.22cm,font=\sffamily\deckfont{10.8}{13.4}}
-			}
-			
-			\draw[hair] (5.61,1.05)--(5.61,7.15);
-			\draw[hair] (10.39,1.05)--(10.39,7.15);
-			
-			\node[wrapped application] at (3.21,7.02)
-			{ML-KEM ciphertext compression};
-			\node[wrapped application] at (8.00,7.02)
-			{Keccak hashing for Ethereum storage};
-			\node[application] at (12.79,6.89) {Private CBOM};
-			
-			% Highlight one valid input/output pair in each table.
-			\foreach \cx in {3.21,8.00}{
-				\begin{scope}[shift={(\cx,0)}]
-					\draw[hair] (-2.10,5.81)--(2.10,5.81);
-					\fill[Ice] (-2.10,4.68) rectangle (2.10,5.22);
-					\draw[hair] (-2.10,4.05)--(2.10,4.05);
-					\draw[edge,draw=Teal] (-.22,4.95)--(.22,4.95);
-				\end{scope}
-			}
-			
-			% Left column -- ML-KEM ciphertext compression.
-			\begin{scope}[shift={(3.21,0)}]
-				\node[columnhead] at (-1.05,6.15) {Input \(x\)};
-				\node[columnhead] at (1.05,6.15) {4-bit code \(c\)};
-				
-				\foreach \xval/\bits/\yy/\ink in
-				{104/0000/5.51/Ink,105/0001/4.95/Teal,3328/0000/4.39/Ink}{
-					\node[tablerow,text=\ink] at (-1.05,\yy) {\xval};
-					\node[tablerow,text=\ink] at (1.05,\yy) {\bits};
-				}
-				
-				\node[explanation] (compression) at (-2.10,3.22)
-				{Verify that the ciphertext encodes each coefficient
-					\(x\in\mathbb{Z}_q\) of \(v\) as};
-				\node[anchor=north west,text=Teal,font=\deckfont{11}{13}]
-				at ([yshift=-3pt]compression.south west)
-				{\(c=\operatorname{round}\!\left(\tfrac{16x}{q}\right)\bmod 16.\)};
-			\end{scope}
-			
-			% Middle column -- Keccak hashing for Ethereum storage.
-			\begin{scope}[shift={(8.00,0)}]
-				\node[columnhead] at (-1.05,6.15) {Input};
-				\node[columnhead] at (1.05,6.15) {Output};
-				
-				\foreach \before/\after/\yy/\ink in
-				{00000/00000/5.51/Ink,00001/00101/4.95/Teal,10000/10010/4.39/Ink}{
-					\node[tablerow,text=\ink] at (-1.05,\yy) {\before};
-					\node[tablerow,text=\ink] at (1.05,\yy) {\after};
-				}
-				
-				\node[explanation] at (-2.10,3.22)
-				{Hash Ethereum addresses 
-					and storage slots.\\ Check any input
-					and its claimed output
-					against the table.};
-			\end{scope}
-			
-			% Right column -- private CBOM.
-			\begin{scope}[shift={(12.79,0)}]
-				\node[columnhead] at (-1.44,6.15) {Private \(B\)};
-				\node[columnhead] at (1.00,6.15) {Public policy};
-				
-				\draw[draw=Slate,fill=Mist,line width=.85pt,line join=round]
-				(-1.97,4.64)--(-1.97,6.04)--(-1.29,6.04)--
-				(-1.03,5.78)--(-1.03,4.64)--cycle;
-				\draw[draw=Slate,line width=.65pt]
-				(-1.29,6.04)--(-1.29,5.78)--(-1.03,5.78);
-				\foreach \yy in {5.62,5.42,5.22}
-				\draw[draw=Slate,line width=1.8pt,line cap=round]
-				(-1.79,\yy)--(-1.37,\yy);
-				
-				\draw[draw=Teal,line width=1pt] (-1.27,4.90)--(-1.27,5.06)
-				arc[start angle=180,end angle=0,radius=.115]--(-1.04,4.90);
-				\draw[draw=Teal,fill=Ice,line width=.85pt,rounded corners=1.4pt]
-				(-1.36,4.57) rectangle (-.95,4.91);
-				\fill[Teal] (-1.155,4.74) circle (1.1pt);
-				
-				\draw[activeedge] (-.79,5.32)--(-.14,5.32);
-				\node[smalltype,text=Teal] at (-.50,5.89) {\(\pi_{\mathsf{ZK}}\)};
-				
-				\foreach \yy/\param in {5.59/ML-KEM,4.94/ML-DSA-65}{
-					\node[text=Teal] at (.03,\yy) {\(\checkmark\)};
-					\node[leftlabel,smalltype] at (.25,\yy) {\param};
-				}
-				
-				% \node[detail] at (0,3.73) {Public commitment to \(B\)};
-				\node[explanation] at (-2.10,3.22)
-				{Prove that the committed\\
-					crypto bill of materials\\
-					lists certain compliant records,
-					while other\\ entries remain private.};
-			\end{scope}
-		\end{slidepicture}
-		
-		\note{3 minutes.
-			\textbf{ML-KEM.} Here \(q\) is the coefficient modulus and \(0\le x<q\).
-			This example uses four bits per coefficient of \(v\) in the second
-			ciphertext component. The inputs 104 and 105 straddle the first rounding
-			threshold. At 3328 the rounded value is 16, so the code wraps to zero.
-			The table prints codes as binary numerals, before byte packing.
-			See \href{https://doi.org/10.6028/NIST.FIPS.203}{FIPS 203,
-				Eq.~(4.7), Alg.~14 and Table~2}.
-			
-			\par\textbf{Keccak.} Solidity locates \texttt{balances[a]} by hashing
-			the padded address \(a\) followed by the mapping's base slot.
-			Within each round, write the five bits of a row as \(a_0,\ldots,a_4\).
-			The output is \(b_i=a_i\oplus((\neg a_{i+1})\land a_{i+2})\), with
-			indices modulo five. In the highlighted row, bit 2 flips and bit 4
-			stays set. The other round steps and the links between states have
-			their own constraints. See the
-			\href{https://keccak.team/keccak_specs_summary.html}{Keccak specification summary}
-			and \href{https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html}
-			{Solidity storage layout}.
-			
-			\par\textbf{CBOM.} The witness opens the public commitment to an
-			inventory containing the two records the policy requires. The proof
-			establishes their inclusion in that inventory. For context, see
-			\href{https://cyclonedx.org/capabilities/cbom/}{CycloneDX CBOM} and
-			\href{https://doi.org/10.1145/3832783.3834432}{VeriSBOM}.}
-	\end{frame}
-	
 	% Slide 5 -- copy of slide 4 with quantized GELU and Keccak chi schematic, for comparison
 	\begin{frame}{Not all computations are arithmetic friendly!}
 		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{18.5}{21}]{}
@@ -653,6 +520,7 @@
 	
 	
 	% 05 -- Lookup relation, succinctness, then online proving.
+	% Proposed (feedback): RAM implication added to the lookup-arguments slide ------
 	\begin{frame}{Lookup arguments}
 		\begin{slidepicture}{}
 			\node[leftlabel,text=Muted,font=\sffamily\deckfont{9}{11}] at (.84,7.39)
@@ -742,6 +610,8 @@
 			\(k=o(N/\log^c N)\), for example for \(k\le N^{1-\delta}\) with fixed
 			\(\delta>0\). The prover still processes every query.}
 	\end{frame}
+	
+	
 	
 	% 06 -- Compare the three constructions on a committed batch.
 	\begin{frame}{Summary of Constructions}
@@ -1301,34 +1171,6 @@
 	\end{frame}
 	
 	% 10 -------------------------------------------------------------------
-	\begin{frame}{In what sense are lookups necessary?}
-		\begin{slidepicture}{\paperref{2023/1217}{Jolt, indexed lookup relation}\refgap
-				\paperref{2025/105}{Setty, Thaler and Zhu, Twist and Shout}}
-			\node[lab,leftlabel] at (1.04,6.70) {Read-only memory};
-			\foreach \v/\yy in {T[0]/5.68,T[1]/4.96,\vdots/4.24,T[N-1]/3.52}
-			\node[cell,minimum width=2.63cm,minimum height=.72cm] at (2.37,\yy) {\(\v\)};
-			\draw[activeedge] (3.85,4.58)--(5.32,4.58);
-			\node[leftlabel,lab] at (5.70,6.70) {Program, for each \(j=1,\ldots,k\)};
-			\node[leftlabel,code] at (5.70,5.47) {u = read(T, a[j])};
-			\node[leftlabel,code] at (5.70,4.47) {assert u == v[j]};
-			\node[leftlabel,smalltype,text=Muted] at (5.70,3.43)
-			{The program uses the committed addresses and values.};
-			\draw[hair] (1.08,2.79)--(14.92,2.79);
-			\node[font=\deckfont{16}{19},text=Teal] at (8,2.09)
-			{\(\forall j\in[k]\qquad v_j=T[a_j]\)};
-			\node[smalltype] at (8,1.30) {A RAM prover sublinear in \(N\) gives the same bound for indexed lookups.};
-		\end{slidepicture}
-		\note{2 minutes. This is a reduction. Start with a RAM argument supporting
-			preprocessed, authenticated read-only memory and commitments to its inputs.
-			Include the link to the batch commitments and the address range checks in
-			the program relation. The program accepts exactly the desired indexed lookup
-			statements. A fast honest prover for it yields a fast lookup prover with
-			the same table dependence, allowing the ordinary cost of processing the
-			batch. This is the precise scope of the necessity claim.}
-	\end{frame}
-	
-	
-	
 	% 13b -------------------------------------------------------------------
 	\begin{frame}{Structured and unstructured tables}
 		\begin{slidepicture}{}
@@ -1948,7 +1790,77 @@
 		\end{pagepicture}
 	\end{frame}
 	
-	% 17 -------------------------------------------------------------------
+% Setting the scene: lookups over rings -----------------------------------------
+	\begin{frame}{Lookups over rings}
+		\begin{slidepicture}{}
+			\node[smalltype,text=Slate] at (8.00,7.10)
+			{Lookup arguments so far were built over fields.};
+
+			\fill[Mist] (0.90,3.20) rectangle (4.90,5.30);
+			\draw[draw=Slate,line width=.85pt] (0.90,3.20) rectangle (4.90,5.30);
+			\node[font=\sffamily\bfseries\deckfont{13}{16}] at (2.90,4.74) {Fields};
+			\node[smalltype,text=Muted] at (2.90,4.18) {LogUp, Plookup, Lasso};
+			\node[smalltype,text=Muted] at (2.90,3.78) {one multiset test};
+
+			\fill[Ice] (6.00,3.20) rectangle (10.00,5.30);
+			\draw[draw=Teal,line width=1.25pt] (6.00,3.20) rectangle (10.00,5.30);
+			\node[font=\sffamily\bfseries\deckfont{13}{16},text=Teal] at (8.00,4.74) {Rings};
+			\node[smalltype,text=Muted] at (8.00,4.18) {lattice commitments};
+			\node[smalltype,text=Muted] at (8.00,3.78) {post-quantum security};
+
+			\fill[Mist] (11.10,3.20) rectangle (15.10,5.30);
+			\draw[draw=Slate,line width=.85pt] (11.10,3.20) rectangle (15.10,5.30);
+			\node[font=\sffamily\bfseries\deckfont{13}{16}] at (13.10,4.74) {The question};
+			\node[smalltype,text=Muted] at (13.10,4.18) {Does LogUp carry over};
+			\node[smalltype,text=Muted] at (13.10,3.78) {to a ring unchanged?};
+
+			\draw[edge] (4.90,4.25)--(6.00,4.25);
+			\draw[edge] (10.00,4.25)--(11.10,4.25);
+
+			\node[smalltype,text=Slate] at (8.00,1.90)
+			{The next slide shows why the naive answer is no.};
+		\end{slidepicture}
+		\note{1 minute. Lookup arguments for the fields used in pairing-based and
+			hash-based systems are well developed. Lattice-based systems need lookups over
+			rings, because their commitments and witnesses live there. The natural question
+			is whether the field-based argument carries over unchanged. It does not, and the
+			next slide explains why.}
+	\end{frame}
+	
+	% Proposed (feedback): why LogUp needs a fix over rings -----------------------
+	\begin{frame}{Why LogUp needs a fix over rings}
+		\begin{slidepicture}{}
+			\node[smalltype,text=Slate] at (8.00,7.10)
+			{LogUp checks that the queries and the table agree as multisets.};
+
+			\node[medium] at (3.90,5.95) {Over a field};
+			\fill[Mist] (0.90,3.20) rectangle (6.90,5.40);
+			\draw[draw=Slate,line width=.85pt] (0.90,3.20) rectangle (6.90,5.40);
+			\node[smalltype,text=Ink] at (3.90,4.45) {One multiset test is enough.};
+			\node[smalltype,text=Muted] at (3.90,4.05) {The lookup is sound.};
+
+			\node[medium,text=Teal] at (11.10,5.95) {Over a ring \(R\cong R_1\times R_2\)};
+			\fill[Ice] (7.90,3.20) rectangle (14.30,5.40);
+			\draw[draw=Teal,line width=1.25pt] (7.90,3.20) rectangle (14.30,5.40);
+			\node[smalltype,text=Ink] at (11.10,4.62) {Zero divisors break the check:};
+			\node[smalltype,text=Ink] at (11.10,4.25) {coordinates of different rows can match.};
+			\node[smalltype,text=Clay] at (11.10,3.88) {The construction is broken.};
+
+			\node[font=\sffamily\bfseries\deckfont{12}{14},text=Teal] at (8.00,2.35)
+			{Fix: give each row its own tag};
+			\node[smalltype,text=Slate] at (8.00,1.80)
+			{A claimed entry must carry its row's tag. This is what our work does (Ring-LogUp).};
+		\end{slidepicture}
+		\note{2 minutes. Over a field, LogUp checks the queries against the table as
+			multisets, and one test suffices. Over a ring, the test runs in each CRT
+			coordinate. Ring elements can be zero divisors, so coordinates coming from
+			different rows can match, and the construction is broken. Our work fixes this
+			by tagging each row, so a claimed entry must carry its own row's tag.}
+	\end{frame}
+	
+	
+	
+		% 17 -------------------------------------------------------------------
 	\begin{frame}{Looking up a whole ring element}
 		\begin{slidepicture}{\paperref{2026/471}{Bootle, Guskind, Patranabis and Sotiraki, Asiacrypt 2026}}
 			\node[leftlabel,text=Muted] at (1.05,6.90)
@@ -1991,57 +1903,73 @@
 	\end{frame}
 	
 	% 18 -------------------------------------------------------------------
-	\begin{frame}{How far can post-quantum lookups go?}
-		\begin{slidepicture}{\paperref{2026/471}{Ring lookups, Asiacrypt 2026}\refgap
-				\paperref{2026/2435}{Pappas et al., TenseUp}\refgap
-				\paperref{2026/2581}{Basumata et al., ePrint 2026/2581}}
-			\node[leftlabel,lab] at (1.00,6.70) {Construction};
-			\node[leftlabel,lab] at (4.33,6.70) {Table preparation};
-			\node[leftlabel,lab] at (8.01,6.70) {Online prover};
-			\node[leftlabel,lab] at (11.68,6.70) {Proof / verification};
+	% Proposed (feedback): comparison table -------------------------------------------
+	\begin{frame}{Comparing post-quantum lookups}
+		\begin{slidepicture}{}
+			\node[lab,leftlabel] at (1.00,6.70) {Construction};
+			\node[lab,leftlabel] at (4.62,6.70) {Table preparation};
+			\node[lab,leftlabel] at (8.01,6.70) {Online prover};
+			\node[lab,leftlabel] at (11.68,6.70) {Setting};
 			\draw[hair] (.95,6.35)--(15.02,6.35);
+
 			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,5.85) {Ring lookups};
-			\node[leftlabel,smalltype,text=Muted] at (1.00,5.38) {Lattice commitments};
-			\node[leftlabel,smalltype] at (4.33,5.64) {No table index};
-			\node[leftlabel,smalltype] at (8.01,5.64) {\(O(N+\poly(d)\,k)\)\\ring ops in the PIOP};
-			\node[leftlabel,smalltype] at (11.68,5.64) {Succinct proof\\Verifier cost depends on\\the commitment scheme};
-			\draw[hair] (.95,4.97)--(15.02,4.97);
-			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,4.48) {TenseUp};
-			\node[leftlabel,smalltype,text=Muted] at (1.00,4.00) {Hashing, 2-D code};
-			\begin{scope}[shift={(4.34,4.05)},x=.16cm,y=.16cm]
-				\fill[Ice] (0,0) rectangle (3,3);
-				\fill[Teal!35] (0,1) rectangle (3,2);
-				\draw[Teal,line width=.4pt,step=.16cm] (0,0) grid (3,3);
-			\end{scope}
-			\node[leftlabel,smalltype] at (5.08,4.26) {\(O(N\log^2 N)\)};
-			\node[leftlabel,smalltype] at (8.01,4.26) {\(O(\lambda\sqrt{kN})\)};
-			\node[leftlabel,smalltype] at (11.68,4.26) {Polylogarithmic};
-			\draw[hair] (.95,3.60)--(15.02,3.60);
-			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,3.12) {Basumata et al.};
-			\node[leftlabel,smalltype,text=Muted] at (1.00,2.64) {Hashing, static table};
-			\node[leftlabel,smalltype,text=Teal] at (4.33,3.11) {Polynomial index};
-			\node[leftlabel,smalltype] at (4.33,2.64) {\(\widetilde O(N^{1+\epsilon})\)};
-			\node[leftlabel,smalltype] at (8.01,2.87) {\(k\,\polylog N\)};
-			\node[leftlabel,smalltype] at (11.68,2.87) {Polylogarithmic};
-			\draw[hair] (.95,2.22)--(15.02,2.22);
-			\node[font=\sffamily\bfseries\deckfont{12.5}{15},text=Teal] at (8,1.69)
-			{Can a lattice prover handle arbitrary ring tables in \(o(N)\) online time?};
-			\node[smalltype,text=Muted] at (8,1.10)
-			{\(d\) is the ring degree, \(\lambda\) is the security parameter, and \(\epsilon>0\) is fixed.};
+			\node[leftlabel,smalltype,text=Muted] at (1.00,5.42) {Ring-LogUp};
+			\node[leftlabel,smalltype] at (4.62,5.55) {No table index};
+			\node[leftlabel,smalltype] at (8.01,5.55) {\(O(N+\mathrm{poly}(d)\,k)\)};
+			\node[leftlabel,smalltype] at (11.68,5.55) {Lattice commitments};
+			\draw[hair] (.95,4.93)--(15.02,4.93);
+
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,4.45) {TenseUp};
+			\node[leftlabel,smalltype] at (4.62,4.30) {\(O(N\log^2 N)\)};
+			\node[leftlabel,smalltype] at (8.01,4.30) {\(O(\lambda\sqrt{kN})\)};
+			\node[leftlabel,smalltype] at (11.68,4.30) {Hashing, 2-D code};
+			\draw[hair] (.95,3.68)--(15.02,3.68);
+
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,3.20) {Hash lookups};
+			\node[leftlabel,smalltype,text=Muted] at (1.00,2.90) {Basumata et al.};
+			\node[leftlabel,smalltype] at (4.62,3.05) {\(\widetilde O(N^{1+\epsilon})\)};
+			\node[leftlabel,smalltype] at (8.01,3.05) {\(k\,\mathrm{polylog}\,N\)};
+			\node[leftlabel,smalltype] at (11.68,3.05) {Hashing, static table};
+			\draw[hair] (.95,2.45)--(15.02,2.45);
+
+			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,1.95) {Boolean lookups};
+			\node[leftlabel,smalltype,text=Muted] at (1.00,1.65) {Boolperm};
+			\node[leftlabel,smalltype,align=left] at (4.62,1.92) {\(k^{1+1/c}\,\mathrm{polylog}|\mathbb F|\)\\per lookup};
+			\node[leftlabel,smalltype,align=left] at (8.01,1.92) {\(O((N+k)\,\mathrm{polylog}|\mathbb F|)\)};
+			\node[leftlabel,smalltype,align=left] at (11.68,1.92) {Binary field,\\code-based};
+
+			\node[smalltype,text=Muted] at (8.00,0.88)
+			{\(d\): ring degree. \(\lambda\): security parameter. \(\epsilon>0\) fixed. Rows use different units.};
 		\end{slidepicture}
-		\note{3 minutes. The ring bound counts operations in the polynomial interactive
-			oracle proof (PIOP). A polynomial commitment scheme (PCS) adds commitment
-			and opening costs. The example Greyhound evaluation argument has logarithmic
-			proof size and square-root verification in its own size parameter. TenseUp's
-			displayed bound is for its concrete two-dimensional construction. The paper
-			also gives higher-dimensional tradeoffs and updatable lookups. Our paper
-			\emph{Post-Quantum Sublinear Lookup Arguments from Polynomial Preprocessing}
-			uses Reed--Muller proximity testing. For \(k\ll N\) the static lookup has
-			\(k\,\polylog N\) online proving. The updatable variant gives
-			\(O(k(N^\epsilon+\polylog N))\) amortized
-			proving. Both hash-based routes have transparent instantiations, with the
-			security model and concrete tradeoffs specified by the individual papers.}
+		\note{3 minutes. Read the table row by row, not column by column: each row is a
+			different construction with its own assumptions. The ring rows count operations
+			over the ring, while the Boolean-lookup row counts operations over a binary field,
+			so the field-size overhead needs its own column before a fair comparison. The
+			Boolperm bounds come from the lookup theorem of the boolperm draft, which still
+			has open inline notes on its PCPP prover-size bound, so present them as a draft
+			result. The asymptotic entries are the ones already on the post-quantum slide.}
 	\end{frame}
+	
+	
+	
+	% Proposed (feedback): open questions -----------------------------------------------
+	\begin{frame}{Open questions}
+		\begin{slidepicture}{}
+			\node[anchor=north west,align=left,text width=13.6cm,text=Ink,font=\sffamily\deckfont{13}{16}] at (1.00,6.60) {%
+			\(\bullet\)\ Can ring lookups get sublinear prover time in the table length, using table preprocessing?\\[1.1ex]
+			\(\bullet\)\ Can a linear-time, code-based IOP replace the polynomial IOP for ring tables?\\[1.1ex]
+			\(\bullet\)\ Which lattice commitment gives the cheapest verifier for ring lookups?\\[1.1ex]
+			\(\bullet\)\ Is CRT swapping a feature or a bug for other ring-valued protocols?\\[1.1ex]
+			
+			};
+		\end{slidepicture}
+		\note{2 minutes. These are the open directions the post-quantum results point to.
+			The first is the natural follow-up to the preprocessing trade-off. The last is
+			the comparison question raised by the previous slide. Do not claim answers to
+			any of them.}
+	\end{frame}
+	
+	
 	
 	% \section{Verifiable execution}
 	
