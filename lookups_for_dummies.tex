@@ -146,7 +146,7 @@
 		\note{1 minute. Both queries ask for 5. The same table row witnesses both
 			memberships. Ask how a prover could certify an entire batch if the verifier
 			sees only a commitment to the queries and a digest of the table. Return to
-			this table for the four-query examples on slides 12 and 13.}
+			this table for the four-query examples on slides 17 and 18.}
 	\end{frame}
 	
 	% 02 -------------------------------------------------------------------
@@ -395,6 +395,146 @@
 			See \href{https://doi.org/10.6028/NIST.FIPS.203}{FIPS 203,
 				Eq.~(4.7), Alg.~14 and Table~2}.
 			
+			\par\textbf{Keccak.} Solidity locates \texttt{balances[a]} by hashing
+			the padded address \(a\) followed by the mapping's base slot.
+			Within each round, write the five bits of a row as \(a_0,\ldots,a_4\).
+			The output is \(b_i=a_i\oplus((\neg a_{i+1})\land a_{i+2})\), with
+			indices modulo five. In the highlighted row, bit 2 flips and bit 4
+			stays set. The other round steps and the links between states have
+			their own constraints. See the
+			\href{https://keccak.team/keccak_specs_summary.html}{Keccak specification summary}
+			and \href{https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html}
+			{Solidity storage layout}.
+			
+			\par\textbf{CBOM.} The witness opens the public commitment to an
+			inventory containing the two records the policy requires. The proof
+			establishes their inclusion in that inventory. For context, see
+			\href{https://cyclonedx.org/capabilities/cbom/}{CycloneDX CBOM} and
+			\href{https://doi.org/10.1145/3832783.3834432}{VeriSBOM}.}
+	\end{frame}
+	
+	% Slide 5 -- copy of slide 4 with quantized GELU and Keccak chi schematic, for comparison
+	\begin{frame}{Not all computations are arithmetic friendly!}
+		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{18.5}{21}]{}
+			\tikzset{
+				application/.style={anchor=base,font=\sffamily\bfseries\deckfont{12}{15}},
+				wrapped application/.style={application,anchor=center,align=center,text width=4.30cm,
+					execute at begin node={\hyphenpenalty=10000\relax}},
+				columnhead/.style={anchor=base,font=\sffamily\bfseries\deckfont{10}{12},text=Slate},
+				tablerow/.style={font=\ttfamily\deckfont{12.5}{15}},
+				detail/.style={font=\sffamily\deckfont{9.5}{12},text=Muted},
+				explanation/.style={anchor=north west,align=left,text=Ink,
+					text width=4.22cm,font=\sffamily\deckfont{10.8}{13.4}}
+			}
+			
+			\draw[hair] (5.61,1.05)--(5.61,7.15);
+			\draw[hair] (10.39,1.05)--(10.39,7.15);
+			
+			\node[wrapped application] at (3.21,7.02)
+			{Quantized GELU};
+			\node[wrapped application] at (8.00,7.02)
+			{Keccak hashing for Ethereum storage};
+			\node[application] at (12.79,6.89) {Private CBOM};
+			
+			% Left column -- quantized GELU (restored for comparison).
+			\begin{scope}[shift={(3.21,0)}]
+				\draw[wire] (-1.25,4.35)--(1.25,4.35);
+				\draw[wire] (0,4.35)--(0,5.95);
+				\node[smalltype,text=Muted] at (1.22,4.05) {\(x\)};
+				\node[smalltype,text=Muted] at (-1.02,5.95) {\(\operatorname{GELU}(x)\)};
+				\foreach \x/\lbl in {-0.9/-3,0/0,0.9/3}{
+					\node[smalltype,text=Muted] at (\x,4.05) {\(\lbl\)};
+				}
+				\draw[draw=Slate,line width=.9pt] plot coordinates {(-0.900,4.348) (-0.870,4.347) (-0.840,4.346) (-0.810,4.345) (-0.780,4.343) (-0.750,4.341) (-0.720,4.339) (-0.690,4.336) (-0.660,4.333) (-0.630,4.329) (-0.600,4.325) (-0.570,4.320) (-0.540,4.314) (-0.510,4.308) (-0.480,4.302) (-0.450,4.295) (-0.420,4.288) (-0.390,4.281) (-0.360,4.274) (-0.330,4.268) (-0.300,4.263) (-0.270,4.259) (-0.240,4.257) (-0.210,4.257) (-0.180,4.259) (-0.150,4.265) (-0.120,4.274) (-0.090,4.287) (-0.060,4.304) (-0.030,4.325) (0.000,4.350) (0.030,4.380) (0.060,4.414) (0.090,4.452) (0.120,4.494) (0.150,4.540) (0.180,4.589) (0.210,4.642) (0.240,4.697) (0.270,4.754) (0.300,4.813) (0.330,4.873) (0.360,4.934) (0.390,4.996) (0.420,5.058) (0.450,5.120) (0.480,5.182) (0.510,5.243) (0.540,5.304) (0.570,5.365) (0.600,5.425) (0.630,5.484) (0.660,5.543) (0.690,5.601) (0.720,5.659) (0.750,5.716) (0.780,5.773) (0.810,5.830) (0.840,5.886) (0.870,5.942) (0.900,5.998)};
+				\fill[Teal] (-0.900,4.348) circle (1.3pt);
+				\fill[Teal] (-0.600,4.325) circle (1.3pt);
+				\fill[Teal] (-0.300,4.263) circle (1.3pt);
+				\fill[Teal] (0.000,4.350) circle (1.3pt);
+				\fill[Teal] (0.300,4.813) circle (1.3pt);
+				\fill[Teal] (0.600,5.425) circle (1.3pt);
+				\fill[Teal] (0.900,5.998) circle (1.3pt);
+				\node[explanation] (gelu) at (-2.10,3.22)
+				{Verify that each output is \(\operatorname{GELU}(x)\)
+					for a quantized 8-bit input \(x\), read from a 256-row table.};
+			\end{scope}
+			
+						% Middle column -- Keccak hashing for Ethereum storage.
+			\begin{scope}[shift={(8.00,0)}]
+				\node[smalltype,text=Muted] at (-1.2,5.98) {\(x_0\)};
+				\node[smalltype,text=Muted] at (-0.6,5.98) {\(x_1\)};
+				\node[smalltype,text=Muted] at (0,5.98) {\(x_2\)};
+				\node[smalltype,text=Muted] at (0.6,5.98) {\(x_3\)};
+				\node[smalltype,text=Muted] at (1.2,5.98) {\(x_4\)};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-1.2,5.55) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-0.6,5.55) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (0,5.55) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (0.6,5.55) {0};
+				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (1.2,5.55) {1};
+				\draw[edge] (-1.2,5.30)--(-1.2,5.00);
+				\draw[edge] (-0.6,5.30)--(-0.6,5.00);
+				\draw[edge] (0,5.30)--(0,5.00);
+				\draw[edge] (0.6,5.30)--(0.6,5.00);
+				\draw[edge] (1.2,5.30)--(1.2,5.00);
+\node[draw=Teal,fill=Ice,rounded corners=2pt,minimum width=2.6cm,minimum height=.5cm,font=\sffamily\deckfont{10}{12}] at (0,4.75) {Keccak S-box};
+				\draw[edge] (-1.2,4.50)--(-1.2,4.12);
+				\draw[edge] (-0.6,4.50)--(-0.6,4.12);
+				\draw[edge] (0,4.50)--(0,4.12);
+				\draw[edge] (0.6,4.50)--(0.6,4.12);
+				\draw[edge] (1.2,4.50)--(1.2,4.12);
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-1.2,3.90) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-0.6,3.90) {0};
+				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (0,3.90) {1};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (0.6,3.90) {0};
+				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (1.2,3.90) {1};
+				
+				\node[explanation] at (-2.10,3.22)
+				{Hash Ethereum addresses 
+					and storage slots.\\ Check any input
+					and its claimed output
+					against the table.};
+			\end{scope}
+			
+			% Right column -- private CBOM.
+			\begin{scope}[shift={(12.79,0)}]
+				\node[columnhead] at (-1.44,6.15) {Private \(B\)};
+				\node[columnhead] at (1.00,6.15) {Public policy};
+				
+				\draw[draw=Slate,fill=Mist,line width=.85pt,line join=round]
+				(-1.97,4.64)--(-1.97,6.04)--(-1.29,6.04)--
+				(-1.03,5.78)--(-1.03,4.64)--cycle;
+				\draw[draw=Slate,line width=.65pt]
+				(-1.29,6.04)--(-1.29,5.78)--(-1.03,5.78);
+				\foreach \yy in {5.62,5.42,5.22}
+				\draw[draw=Slate,line width=1.8pt,line cap=round]
+				(-1.79,\yy)--(-1.37,\yy);
+				
+				\draw[draw=Teal,line width=1pt] (-1.27,4.90)--(-1.27,5.06)
+				arc[start angle=180,end angle=0,radius=.115]--(-1.04,4.90);
+				\draw[draw=Teal,fill=Ice,line width=.85pt,rounded corners=1.4pt]
+				(-1.36,4.57) rectangle (-.95,4.91);
+				\fill[Teal] (-1.155,4.74) circle (1.1pt);
+				
+				\draw[activeedge] (-.79,5.32)--(-.14,5.32);
+				\node[smalltype,text=Teal] at (-.50,5.89) {\(\pi_{\mathsf{ZK}}\)};
+				
+				\foreach \yy/\param in {5.59/ML-KEM,4.94/ML-DSA-65}{
+					\node[text=Teal] at (.03,\yy) {\(\checkmark\)};
+					\node[leftlabel,smalltype] at (.25,\yy) {\param};
+				}
+				
+				% \node[detail] at (0,3.73) {Public commitment to \(B\)};
+				\node[explanation] at (-2.10,3.22)
+				{Prove that the committed\\
+					crypto bill of materials\\
+					lists certain compliant records,
+					while other\\ entries remain private.};
+			\end{scope}
+		\end{slidepicture}
+		
+		\note{3 minutes.
+			\textbf{GELU.} The table lists \(\operatorname{GELU}(x)\) for each 8-bit quantized input \(x\).
+			The plot shows the real curve, and the dots mark sample integer inputs, each a table row.
+			The proof is about the quantized function, not the real-valued GELU.
 			\par\textbf{Keccak.} Solidity locates \texttt{balances[a]} by hashing
 			the padded address \(a\) followed by the mapping's base slot.
 			Within each round, write the five bits of a row as \(a_0,\ldots,a_4\).
@@ -846,6 +986,60 @@
 		\end{pagepicture}
 	\end{frame}
 	
+	% zkVM explainer -------------------------------------------------------------
+	\begin{frame}{What is a zkVM?}
+		\begin{slidepicture}{}
+			% Program in, trace out, proof to verifier.
+			\draw[edge] (3.80,4.70)--(4.55,4.70);
+			\draw[edge] (7.65,4.70)--(8.40,4.70);
+			\draw[edge] (11.55,4.70)--(12.30,4.70);
+			\draw[edge] (13.75,3.70)--(13.75,3.20);
+
+			% Program.
+			\fill[Mist] (0.90,3.70) rectangle (3.80,5.70);
+			\draw[draw=Slate,line width=.85pt] (0.90,3.70) rectangle (3.80,5.70);
+			\node[medium,align=center] at (2.35,5.06) {RISC-V\\program};
+			\node[smalltype,text=Muted] at (2.35,4.16) {compiled binary};
+
+			% zkVM.
+			\fill[Ice] (4.55,3.70) rectangle (7.65,5.70);
+			\draw[draw=Teal,line width=1.25pt] (4.55,3.70) rectangle (7.65,5.70);
+			\node[medium,text=Teal] at (6.10,5.06) {zkVM};
+			\node[smalltype,text=Muted] at (6.10,4.16) {runs the program};
+
+			% Execution trace.
+			\node[lab] at (10.00,5.92) {Execution trace};
+			\fill[Mist] (8.40,3.70) rectangle (11.55,5.70);
+			\draw[draw=Slate,line width=.85pt] (8.40,3.70) rectangle (11.55,5.70);
+			\foreach \yy/\lab in {5.30/{\text{step }1},4.90/{\text{step }2},4.50/{\vdots},4.10/{\text{step }n}}
+				\node[font=\deckfont{11}{13}] at (10.00,\yy) {\lab};
+
+			% Proof.
+			\fill[Ice] (12.30,3.70) rectangle (15.20,5.70);
+			\draw[draw=Teal,line width=1.25pt] (12.30,3.70) rectangle (15.20,5.70);
+			\node[medium,text=Teal] at (13.75,5.06) {Proof \(\pi\)};
+			\node[smalltype,text=Muted] at (13.75,4.16) {short};
+
+			% Verifier.
+			\fill[Mist] (12.30,1.90) rectangle (15.20,3.20);
+			\draw[draw=Slate,line width=.85pt] (12.30,1.90) rectangle (15.20,3.20);
+			\node[medium] at (13.75,2.86) {Verifier};
+			\node[smalltype,text=Muted] at (13.75,2.25) {accept or reject};
+
+			% Public inputs and outputs.
+			\node[smalltype,text=Muted] at (6.10,3.35) {public input \(x\), output \(y\)};
+
+			\node[smalltype,text=Slate] at (8.00,1.30)
+			{A zkVM proves that a program ran correctly, one step at a time.};
+		\end{slidepicture}
+		\note{2 minutes. A zkVM is a virtual machine whose execution is proved. The
+			program is an ordinary compiled binary. The zkVM runs it and records every
+			step in an execution trace. The proof certifies that the trace follows the
+			machine's rules from the public input to the claimed output. The verifier
+			checks the short proof and accepts or rejects. The next slides look at how
+			lookups prove the steps of this trace.}
+	\end{frame}
+	
 	\begin{frame}{An example execution trace}
 		\begin{slidepicture}{}
 			\node[leftlabel,text=Muted] at (1.12,6.94)
@@ -937,6 +1131,88 @@
 			one such triple from each XOR step and prove all the memberships in a batch.}
 	\end{frame}
 	
+	
+	\begin{frame}{Checking loads and stores with lookups}
+  \begin{slidepicture}[font=\sffamily\bfseries\deckfont{20}{23}]{}
+    \node[leftlabel,smalltype,text=Slate] at (.85,7.23)
+      {A written value is current until the next store to the same address.};
+
+    % Timeline for address A in the execution trace.
+    \fill[Mist] (1.50,5.60) rectangle (7.70,6.18);
+    \fill[Ice]  (7.70,5.60) rectangle (13.90,6.18);
+    \node at (4.60,5.89) {\(\mem[A]=6\)};
+    \node[text=Teal] at (10.80,5.89) {\(\mem[A]=7\)};
+
+    \draw[wire] (1.50,5.60)--(13.90,5.60);
+    \foreach \xx/\timeval in {1.50/0,7.70/2,10.80/3,13.90/4}{
+      \draw[wire] (\xx,5.51)--(\xx,5.70);
+      \node[smalltype,text=Muted] at (\xx,5.24) {\(t=\timeval\)};
+    }
+    \node[lab] at (1.50,6.56)  {Initialize};
+    \node[lab] at (7.70,6.56)  {\texttt{sw x3, 0(x4)}};
+    \node[lab] at (10.80,6.56) {\texttt{lw x5, 0(x4)}};
+    \node[lab] at (13.90,6.56) {End};
+
+    % Each row records the interval [s,e) during which a word is current.
+    \draw[hair] (7.82,1.85)--(7.82,4.73);
+    \node[leftlabel,lab] at (1.02,4.52) {Write history \(W\)};
+
+    \foreach \xx/\heading in
+      {1.79/{Address},3.47/{Start \(s\)},5.04/{End \(e\)},6.61/{Word \(v\)}}{
+      \node[smalltype] at (\xx,3.91) {\heading};
+    }
+    \draw[hair] (1.00,3.65)--(7.37,3.65);
+
+    \only<2-|handout:1>{%
+      \fill[Ice] (1.00,2.20) rectangle (7.37,2.84);
+    }
+    \draw[Teal,line width=1.15pt] (1.00,2.20)--(1.00,2.84);
+
+    \foreach \yy/\starttime/\endtime/\val in {3.24/0/2/6,2.52/2/4/7}{
+      \node at (1.79,\yy) {\(A\)};
+      \node at (3.47,\yy) {\(\starttime\)};
+      \node at (5.04,\yy) {\(\endtime\)};
+      \node at (6.61,\yy) {\(\val\)};
+    }
+
+    % First reveal: the store starts a new row at time 2.
+    \node[leftlabel,lab] at (8.18,4.52) {Store lookup};
+    \node[leftlabel,smalltype] at (8.18,3.96)
+      {Match stores to noninitial rows of \(W\) one-for-one.};
+    \node[leftlabel] at (8.18,3.39)
+      {\((x_4,2,e,x_3)=(A,2,4,7)\in W\)};
+
+    % Second reveal: the load must use the row valid at time 3.
+    \only<2-|handout:1>{%
+      \node[leftlabel,lab,text=Teal] at (8.18,2.68) {Load lookup};
+      \node[leftlabel] at (8.18,2.10)
+        {\((A,s,e,x_5^{\mathrm{out}})\in W
+          \quad\text{and}\quad s\le 3<e\)};
+
+      \draw[hair] (1.00,1.69)--(15.08,1.69);
+      \node[smalltype,text=Clay] at (4.17,1.16)
+        {The row for \(6\) expired at \(t=2\).};
+      \node[smalltype,text=Teal] at (11.48,1.16)
+        {Since \(2\le 3<4\), the load returns \(7\).};
+    }
+  \end{slidepicture}
+
+  \note{The XOR at step 1 put 7 in \(x_3\). Both memory instructions
+    use \(x_4=A\) with offset zero, so the store at step 2 and the load
+    at step 3 access the same word.
+
+    To certify \(W\), match its \((a,s,v)\) tuples as a multiset to the
+    initial words at time zero and the store events in the committed CPU
+    trace. Enforce address order and strictly increasing start times within
+    each address. Each row ends at the next start time for that address.
+    The final row ends at the end-of-trace marker, here \(t=4\).
+
+    For a load, take the address, clock and claimed destination value
+    from the committed instruction. Look up a matching row in \(W\) and
+    range-check \(s\le t<e\) on integer timestamps. The value 6 really
+    did occur at \(A\), but its interval \([0,2)\) excludes the load.
+    The row for 7 covers step 3.}
+\end{frame}
 	
 	% 08 -- Relate the proof mechanisms to the same committed trace.
 	\begin{frame}{Verifiable Execution: zkVM}
@@ -1051,40 +1327,137 @@
 			batch. This is the precise scope of the necessity claim.}
 	\end{frame}
 	
-	% 11 -------------------------------------------------------------------
-	\begin{frame}{What if the table has \(2^{64}\) rows?}
-		\begin{slidepicture}{\paperref{2023/1216}{Setty, Thaler and Wahby, Lasso}\refgap
-				\paperref{2023/1217}{Arun et al., Jolt}}
-			\node[medium] at (4.08,6.74) {Structured};
-			\node[medium] at (11.92,6.74) {Unstructured};
-			\node[smalltype,text=Muted] at (4.08,6.12) {XOR on two 32-bit operands};
-			\node[smalltype,text=Muted] at (11.92,6.12) {An arbitrary external data set};
-			% Each 4-by-4 drawing is an excerpt of the conceptual table.
-			\foreach \row/\vals in {0/{0,1,2,3},1/{1,0,3,2},2/{2,3,0,1},3/{3,2,1,0}}{
-				\foreach \v [count=\col from 0] in \vals {
-					\node[cell,fill=Ice,minimum width=.90cm,minimum height=.64cm]
-					at ({2.73+.90*\col},{5.34-.64*\row}) {\(\v\)};
-				}
+	
+	
+	% 13b -------------------------------------------------------------------
+	\begin{frame}{Structured and unstructured tables}
+		\begin{slidepicture}{}
+			\draw[hair] (8.00,1.60)--(8.00,6.00);
+
+			% Left: unstructured tables.
+			\node[medium,anchor=west] at (1.00,6.62) {Unstructured tables};
+			\node[smalltype,text=Muted,anchor=west] at (1.00,6.12) {Arbitrary unstructured data};
+			\fill[Mist] (2.10,2.25) rectangle (3.00,5.35);
+			\draw[hair] (2.10,4.83)--(3.00,4.83);
+			\draw[hair] (2.10,4.32)--(3.00,4.32);
+			\draw[hair] (2.10,3.8)--(3.00,3.8);
+			\draw[hair] (2.10,3.28)--(3.00,3.28);
+			\draw[hair] (2.10,2.77)--(3.00,2.77);
+			\draw[draw=Slate,line width=.85pt] (2.10,2.25) rectangle (3.00,5.35);
+			\node[font=\deckfont{14}{17}] at (2.55,5.09) {\(a_1\)};
+			\node[font=\deckfont{14}{17}] at (2.55,4.58) {\(a_2\)};
+			\fill (2.55,3.920) circle (.9pt);
+			\fill (2.55,4.060) circle (.9pt);
+			\fill (2.55,4.200) circle (.9pt);
+			\node[font=\deckfont{14}{17}] at (2.55,3.54) {\(a_i\)};
+			\fill (2.55,2.880) circle (.9pt);
+			\fill (2.55,3.020) circle (.9pt);
+			\fill (2.55,3.160) circle (.9pt);
+			\node[font=\deckfont{14}{17}] at (2.55,2.51) {\(a_M\)};
+			\fill[Mist] (4.70,2.20) rectangle (5.55,5.20);
+			\fill[Ice] (4.70,4.20) rectangle (5.55,4.70);
+			\draw[hair] (4.70,4.70)--(5.55,4.70);
+			\draw[hair] (4.70,4.20)--(5.55,4.20);
+			\draw[hair] (4.70,3.70)--(5.55,3.70);
+			\draw[hair] (4.70,3.20)--(5.55,3.20);
+			\draw[hair] (4.70,2.70)--(5.55,2.70);
+			\draw[draw=Slate,line width=.85pt] (4.70,2.20) rectangle (5.55,5.20);
+			\node[font=\deckfont{14}{17}] at (5.12,4.95) {\(b_1\)};
+			\node[font=\deckfont{14}{17}] at (5.12,4.45) {\(b_2\)};
+			\fill (5.12,3.810) circle (.9pt);
+			\fill (5.12,3.950) circle (.9pt);
+			\fill (5.12,4.090) circle (.9pt);
+			\node[font=\deckfont{14}{17}] at (5.12,3.45) {\(b_j\)};
+			\fill (5.12,2.810) circle (.9pt);
+			\fill (5.12,2.950) circle (.9pt);
+			\fill (5.12,3.090) circle (.9pt);
+			\node[font=\deckfont{14}{17}] at (5.12,2.45) {\(b_N\)};
+			\draw[edge] (4.70,4.95)--(3.00,2.51);
+			\draw[edge] (4.70,4.45)--(3.00,5.09);
+			\draw[edge] (4.70,4.45)--(3.00,3.54);
+			\draw[edge] (4.70,2.45)--(3.00,4.58);
+			\node[smalltype,text=Muted,align=center] at (3.60,1.40)
+				{e.g.\ LLM embeddings};
+
+			% Right: structured tables.
+			\node[medium,anchor=west] at (9.05,6.62) {Structured tables};
+			\node[smalltype,text=Muted,anchor=west] at (9.05,6.12) {Decompose into smaller tables};
+			\begin{scope}[yshift=0.2cm]
+			\fill[Mist] (9.55,2.25) rectangle (10.45,5.35);
+			\draw[hair] (9.55,4.83)--(10.45,4.83);
+			\draw[hair] (9.55,4.32)--(10.45,4.32);
+			\draw[hair] (9.55,3.8)--(10.45,3.8);
+			\draw[hair] (9.55,3.28)--(10.45,3.28);
+			\draw[hair] (9.55,2.77)--(10.45,2.77);
+			\draw[draw=Slate,line width=.85pt] (9.55,2.25) rectangle (10.45,5.35);
+			\node[font=\deckfont{14}{17}] at (10.00,5.09) {\(a_1\)};
+			\node[font=\deckfont{14}{17}] at (10.00,4.58) {\(a_2\)};
+			\fill (10.00,3.920) circle (.9pt);
+			\fill (10.00,4.060) circle (.9pt);
+			\fill (10.00,4.200) circle (.9pt);
+			\node[font=\deckfont{14}{17}] at (10.00,3.54) {\(a_i\)};
+			\fill (10.00,2.880) circle (.9pt);
+			\fill (10.00,3.020) circle (.9pt);
+			\fill (10.00,3.160) circle (.9pt);
+			\node[font=\deckfont{14}{17}] at (10.00,2.51) {\(a_M\)};
+			\fill[Mist] (10.80,2.10) rectangle (13.80,5.45);
+			\draw[hair] (11.80,2.10)--(11.80,5.45);
+			\draw[hair] (12.80,2.10)--(12.80,5.45);
+			\draw[hair] (10.80,5.031)--(13.80,5.031);
+			\draw[hair] (10.80,4.612)--(13.80,4.612);
+			\draw[hair] (10.80,4.194)--(13.80,4.194);
+			\draw[hair] (10.80,3.775)--(13.80,3.775);
+			\draw[hair] (10.80,3.356)--(13.80,3.356);
+			\draw[hair] (10.80,2.938)--(13.80,2.938);
+			\draw[hair] (10.80,2.519)--(13.80,2.519);
+			\draw[draw=Slate,line width=.85pt] (10.80,2.10) rectangle (13.80,5.45);
+			\node[font=\deckfont{11}{14},text=Teal] at (11.30,5.241) {\(b_{1}\)};
+			\node[font=\deckfont{11}{14},text=Blue] at (12.30,5.241) {\(c_{1}\)};
+			\node[font=\deckfont{11}{14},text=Muted] at (13.30,5.241) {\(d_{1}\)};
+			\node[font=\deckfont{11}{14},text=Teal] at (11.30,4.822) {\(b_{1}\)};
+			\node[font=\deckfont{11}{14},text=Blue] at (12.30,4.822) {\(c_{1}\)};
+			\node[font=\deckfont{11}{14},text=Ink] at (13.30,4.822) {\(d_{2}\)};
+			\node[font=\deckfont{11}{14},text=Teal] at (11.30,4.403) {\(b_{1}\)};
+			\node[font=\deckfont{11}{14},text=Gold] at (12.30,4.403) {\(c_{2}\)};
+			\node[font=\deckfont{11}{14},text=Muted] at (13.30,4.403) {\(d_{1}\)};
+			\node[font=\deckfont{11}{14},text=Teal] at (11.30,3.984) {\(b_{1}\)};
+			\node[font=\deckfont{11}{14},text=Gold] at (12.30,3.984) {\(c_{2}\)};
+			\node[font=\deckfont{11}{14},text=Ink] at (13.30,3.984) {\(d_{2}\)};
+			\node[font=\deckfont{11}{14},text=Clay] at (11.30,3.566) {\(b_{2}\)};
+			\node[font=\deckfont{11}{14},text=Blue] at (12.30,3.566) {\(c_{1}\)};
+			\node[font=\deckfont{11}{14},text=Muted] at (13.30,3.566) {\(d_{1}\)};
+			\node[font=\deckfont{11}{14},text=Clay] at (11.30,3.147) {\(b_{2}\)};
+			\node[font=\deckfont{11}{14},text=Blue] at (12.30,3.147) {\(c_{1}\)};
+			\node[font=\deckfont{11}{14},text=Ink] at (13.30,3.147) {\(d_{2}\)};
+			\node[font=\deckfont{11}{14},text=Clay] at (11.30,2.728) {\(b_{2}\)};
+			\node[font=\deckfont{11}{14},text=Gold] at (12.30,2.728) {\(c_{2}\)};
+			\node[font=\deckfont{11}{14},text=Muted] at (13.30,2.728) {\(d_{1}\)};
+			\node[font=\deckfont{11}{14},text=Clay] at (11.30,2.309) {\(b_{2}\)};
+			\node[font=\deckfont{11}{14},text=Gold] at (12.30,2.309) {\(c_{2}\)};
+			\node[font=\deckfont{11}{14},text=Ink] at (13.30,2.309) {\(d_{2}\)};
+			\foreach \yy/\top/\bot/\ct/\cb in {4.45/{b_1}/{b_2}/Teal/Clay,3.35/{c_1}/{c_2}/Blue/Gold,2.25/{d_1}/{d_2}/Muted/Ink}{
+				\fill[white] (14.05,\yy-.40) rectangle (15.05,\yy+.40);
+				\draw[hair] (14.05,\yy)--(15.05,\yy);
+				\draw[draw=Slate,line width=.6pt] (14.05,\yy-.40) rectangle (15.05,\yy+.40);
+				\node[font=\deckfont{11}{14},text=\ct] at (14.55,\yy+.20) {\(\top\)};
+				\node[font=\deckfont{11}{14},text=\cb] at (14.55,\yy-.20) {\(\bot\)};
 			}
-			\foreach \row/\vals in {0/{9,4,6,1},1/{3,5,0,8},2/{2,9,7,3},3/{6,2,4,5}}{
-				\foreach \v [count=\col from 0] in \vals {
-					\node[cell,fill=Mist,minimum width=.90cm,minimum height=.64cm]
-					at ({10.57+.90*\col},{5.34-.64*\row}) {\(\v\)};
-				}
-			}
-			\node[smalltype,text=Muted] at (4.08,2.80) {Excerpt for operands \(0,1,2,3\)};
-			\node[smalltype,text=Muted] at (11.92,2.80) {Excerpt of stored entries};
-			\node[align=center,medium,text=Teal] at (4.08,1.67) {Decompose the operands.};
-			\node[align=center,medium,text=Teal] at (11.92,1.67) {Index the stored rows once.};
+			\draw[edge] (10.45,5.09)--(10.80,5.24);
+			\draw[edge] (10.45,3.54)--(10.80,3.57);
+			\draw[edge] (10.45,2.51)--(10.80,2.32);
+			\end{scope}
+			\node[smalltype,text=Slate,align=center] at (12.12,1.40)
+			{e.g.\ many RISC operations};
 		\end{slidepicture}
-		\note{2 minutes. A pair of 32-bit inputs chooses among \(2^{64}\) rows. The array
-			on the left is implicit and can be decomposed. An arbitrary external table
-			with that many independent entries would require correspondingly large
-			storage just to specify. For an explicit table that fits, one can pay for
-			indexing or commitments once and amortize the cost over many batches. In
-			Lasso the formal notions include decomposability and efficiently evaluable
-			multilinear extensions. These are the properties that yield the efficiency
-			guarantee.}
+		\note{3 minutes. Start with the left side. An unstructured table is an arbitrary
+			list: each query is matched against an entry, and the table has no internal
+			pattern the argument can use. The right side is a table whose entries are
+			given by a function of the bits of the index, \(b_j=f(j_1,\ldots,j_k)\). The
+			table is never written out, and the argument can use the structure. Each column
+			of the large table takes only two values, and the pairs at right give them. Column one
+			depends on the top bit of the row index, column two on the middle bit and column three on
+			the bottom bit, so the table is three small tables side by side. The four-byte Jolt example on
+			the next slide is structured. The captions under the headings name the two kinds of table.}
 	\end{frame}
 	
 	
