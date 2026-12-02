@@ -146,7 +146,7 @@
 		\note{1 minute. Both queries ask for 5. The same table row witnesses both
 			memberships. Ask how a prover could certify an entire batch if the verifier
 			sees only a commitment to the queries and a digest of the table. Return to
-			this table for the four-query examples on slides 17 and 18.}
+			this table for the four-query examples on slides 18 and 19.}
 	\end{frame}
 	
 	% 02 -------------------------------------------------------------------
@@ -1550,6 +1550,49 @@
 			% 		committed-batch interface needs an additional mechanism to hide or link them.}
 		% \end{frame}
 	
+	% Techniques: arithmetic relations -----------------------------------------
+	\begin{frame}{Lookups as arithmetic relations}
+		\begin{slidepicture}{}
+			\node[leftlabel,smalltype,text=Slate] at (.90,7.10)
+			{Express the lookup as an arithmetic relation, then prove that relation.};
+
+			% Stage 1: the lookup relation.
+			\fill[Mist] (0.90,3.20) rectangle (4.90,5.30);
+			\draw[draw=Slate,line width=.85pt] (0.90,3.20) rectangle (4.90,5.30);
+			\node[font=\sffamily\bfseries\deckfont{12}{14}] at (2.90,4.85) {Lookup relation};
+			\node[smalltype,text=Muted] at (2.90,4.10) {each query is in the table};
+			\node[smalltype,text=Muted] at (2.90,3.62) {\(\forall i\ \exists j:\ a_i=b_j\)};
+
+			% Stage 2: an arithmetic relation.
+			\fill[Ice] (6.00,3.20) rectangle (10.00,5.30);
+			\draw[draw=Teal,line width=1.25pt] (6.00,3.20) rectangle (10.00,5.30);
+			\node[font=\sffamily\bfseries\deckfont{12}{14},text=Teal] at (8.00,4.85) {Arithmetic relation};
+			\node[smalltype,text=Muted] at (8.00,4.10) {for example \(ST=Q\)};
+			\node[smalltype,text=Muted] at (8.00,3.62) {or a polynomial identity};
+
+			% Stage 3: an existing proof.
+			\fill[Mist] (11.10,3.20) rectangle (15.10,5.30);
+			\draw[draw=Slate,line width=.85pt] (11.10,3.20) rectangle (15.10,5.30);
+			\node[font=\sffamily\bfseries\deckfont{12}{14}] at (13.10,4.85) {Existing proof};
+			\node[smalltype,text=Muted] at (13.10,4.10) {sum-check, commitments};
+			\node[smalltype,text=Muted] at (13.10,3.62) {applied to the relation};
+
+			% Arrows between stages.
+			\draw[edge] (4.90,4.25)--(6.00,4.25);
+			\draw[edge] (10.00,4.25)--(11.10,4.25);
+			\node[smalltype,text=Slate] at (5.45,4.55) {express};
+			\node[smalltype,text=Slate] at (10.55,4.55) {prove};
+
+			\node[smalltype,text=Slate] at (8.00,1.90)
+			{The lookup itself never has to be proved directly.};
+		\end{slidepicture}
+		\note{2 minutes. A lookup is a relation between queries and a table. The
+			technique is to write that relation as an arithmetic statement, for example a
+			matrix product or a polynomial identity, and then apply an existing proof to
+			that statement. The next slide shows two arithmetic encodings of the same
+			lookup.}
+	\end{frame}
+	
 	% 14 -------------------------------------------------------------------
 	\begin{frame}{Encoding Lookups: Selector methods}
 		\begin{slidepicture}{}
@@ -1626,12 +1669,12 @@
 			\draw[activeedge] (leaf01)--node[weight,right,text=Teal] {\(1\)}(pairL);
 			\draw[branch]     (leaf10)--node[weight,left]            {\(0\)}(pairR);
 			\draw[branch]     (leaf11)--node[weight,right]           {\(1\)}(pairR);
-			\node[leftlabel,smalltype] at (13.35,3.65) {LSB \(=1\)};
+			\node[leftlabel,smalltype] at (13.35,3.65) {\(\times\)\ LSB \(=1\)};
 			
 			% High bit 0 gives weights (1,0) at the root.
 			\draw[activeedge] (pairL)--node[weight,left,text=Teal] {\(1\)}(answer);
 			\draw[branch]     (pairR)--node[weight,right]          {\(0\)}(answer);
-			\node[leftlabel,smalltype] at (13.35,4.86) {MSB \(=0\)};
+			\node[leftlabel,smalltype] at (13.35,4.86) {\(\times\)\ MSB \(=0\)};
 			
 			\node[smalltype] at (11.65,2.02)
 			{Batch addresses \(\mathtt{01},\mathtt{11},\mathtt{10},\mathtt{01}\)};
@@ -1641,6 +1684,8 @@
 			\draw[hair] (8.30,1.62)--(15.12,1.62);
 			\node[cost] at (4.32,1.20)  {\(\Theta(kN)\) dense selector bits};
 			\node[cost] at (11.68,1.20) {\(\Theta(k\log_2 N)\) address bits};
+			\node[smalltype,text=Slate] at (8.00,0.78)
+			{Left: prove a matrix--vector product. Right: prove a tree of bit pointers.};
 		\end{slidepicture}
 		
 		\note{Check \(ST=Q\) and enforce that each row of \(S\) has a single 1
