@@ -287,30 +287,49 @@
 
 			% Lattice: ML-KEM compression is one fixed table, shared by every coefficient.
 			\begin{scope}[shift={(3.21,0)}]
-				\node[lab,text=Teal] at (0,6.62) {ML-KEM compression};
-				\node[leftlabel,lab] at (-1.90,5.93) {Coefficient};
-				\node[lab] at (.90,5.93) {Compressed};
-				\draw[hair] (-1.98,5.61)--(1.98,5.61);
-				\node[leftlabel,code] at (-1.90,5.24) {\(x=0\)};
-				\node[font=\deckfont{10}{12}] at (.90,5.24) {\(\operatorname{Compress}_d(0)\)};
-				\node[leftlabel,code] at (-1.90,4.78) {\(x=1\)};
-				\node[font=\deckfont{10}{12}] at (.90,4.78) {\(\operatorname{Compress}_d(1)\)};
-				\node[leftlabel,code] at (-1.90,4.32) {\(x=2\)};
-				\node[font=\deckfont{10}{12}] at (.90,4.32) {\(\operatorname{Compress}_d(2)\)};
-				\node[leftlabel,code] at (-1.90,3.86) {\(\vdots\)};
+				\node[lab,text=Teal] at (0,6.62) {Quantized GELU};
+				\draw[wire] (-1.25,4.10)--(1.25,4.10);
+				\draw[wire] (0,4.10)--(0,5.95);
+				\node[smalltype,text=Muted] at (1.22,3.80) {\(x\)};
+				\node[smalltype,text=Muted] at (-1.02,5.95) {\(\operatorname{GELU}(x)\)};
+				\foreach \x/\lbl in {-0.9/-3,0/0,0.9/3}{
+					\node[smalltype,text=Muted] at (\x,3.80) {\(\lbl\)};
+				}
+				\draw[draw=Slate,line width=.9pt] plot coordinates {(-0.900,4.098) (-0.870,4.097) (-0.840,4.096) (-0.810,4.095) (-0.780,4.093) (-0.750,4.091) (-0.720,4.089) (-0.690,4.086) (-0.660,4.083) (-0.630,4.079) (-0.600,4.075) (-0.570,4.070) (-0.540,4.064) (-0.510,4.058) (-0.480,4.052) (-0.450,4.045) (-0.420,4.038) (-0.390,4.031) (-0.360,4.024) (-0.330,4.018) (-0.300,4.013) (-0.270,4.009) (-0.240,4.007) (-0.210,4.007) (-0.180,4.009) (-0.150,4.015) (-0.120,4.024) (-0.090,4.037) (-0.060,4.054) (-0.030,4.075) (0.000,4.100) (0.030,4.130) (0.060,4.164) (0.090,4.202) (0.120,4.244) (0.150,4.290) (0.180,4.339) (0.210,4.392) (0.240,4.447) (0.270,4.504) (0.300,4.563) (0.330,4.623) (0.360,4.684) (0.390,4.746) (0.420,4.808) (0.450,4.870) (0.480,4.932) (0.510,4.993) (0.540,5.054) (0.570,5.115) (0.600,5.175) (0.630,5.234) (0.660,5.293) (0.690,5.351) (0.720,5.409) (0.750,5.466) (0.780,5.523) (0.810,5.580) (0.840,5.636) (0.870,5.692) (0.900,5.748)};
+				\fill[Teal] (-0.900,4.098) circle (1.3pt); \fill[Teal] (-0.600,4.075) circle (1.3pt); \fill[Teal] (-0.300,4.013) circle (1.3pt); \fill[Teal] (0.000,4.100) circle (1.3pt); \fill[Teal] (0.300,4.563) circle (1.3pt); \fill[Teal] (0.600,5.175) circle (1.3pt); \fill[Teal] (0.900,5.748) circle (1.3pt);
 			\end{scope}
 
 			% Blockchain: one five-bit Keccak chi column is a 32-row table.
 			\begin{scope}[shift={(8,0)}]
 				\node[lab,text=Teal] at (0,6.62) {Keccak \(\chi\) on five bits};
-				\node[lab] at (-1.20,5.93) {Input \(x_0\ldots x_4\)};
-				\node[lab] at (1.20,5.93) {Output};
-				\draw[hair] (-1.98,5.61)--(1.98,5.61);
-				\foreach \inp/\outp/\yy in {00000/00000/5.24,00001/00101/4.78,10000/10010/4.32,11111/11111/3.86}{
-					\node[code] at (-1.20,\yy) {\inp};
-					\node[code,text=Teal] at (1.20,\yy) {\outp};
-				}
-				\node[smalltype,text=Muted] at (0,3.40) {4 of 32 rows shown};
+				\begin{scope}[yshift=0.25cm]
+				\node[smalltype,text=Muted] at (-1.2,5.90) {\(x_0\)};
+				\node[smalltype,text=Muted] at (-0.6,5.90) {\(x_1\)};
+				\node[smalltype,text=Muted] at (0,5.90) {\(x_2\)};
+				\node[smalltype,text=Muted] at (0.6,5.90) {\(x_3\)};
+				\node[smalltype,text=Muted] at (1.2,5.90) {\(x_4\)};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-1.2,5.45) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-0.6,5.45) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (0,5.45) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (0.6,5.45) {0};
+				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (1.2,5.45) {1};
+				\node[draw=Teal,fill=Ice,rounded corners=2pt,minimum width=2.6cm,minimum height=.5cm,font=\sffamily\deckfont{10}{12}] at (0,4.45) {\(\chi\): 32-row table};
+				\draw[edge] (-1.2,5.20)--(-1.2,4.72);
+				\draw[edge] (-0.6,5.20)--(-0.6,4.72);
+				\draw[edge] (0,5.20)--(0,4.72);
+				\draw[edge] (0.6,5.20)--(0.6,4.72);
+				\draw[edge] (1.2,5.20)--(1.2,4.72);
+				\draw[edge] (-1.2,4.18)--(-1.2,3.72);
+				\draw[edge] (-0.6,4.18)--(-0.6,3.72);
+				\draw[edge] (0,4.18)--(0,3.72);
+				\draw[edge] (0.6,4.18)--(0.6,3.72);
+				\draw[edge] (1.2,4.18)--(1.2,3.72);
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-1.2,3.45) {0};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (-0.6,3.45) {0};
+				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (0,3.45) {1};
+				\node[cell,minimum width=.5cm,minimum height=.5cm] at (0.6,3.45) {0};
+				\node[chosen,minimum width=.5cm,minimum height=.5cm] at (1.2,3.45) {1};
+			\end{scope}
 			\end{scope}
 
 			% The verifier sees the proof and requirements. The inventory stays private.
@@ -342,11 +361,11 @@
 				captiontitle/.style={anchor=base,font=\sffamily\bfseries\deckfont{13}{15}},
 				captiontext/.style={anchor=north,align=center,text=Slate,font=\sffamily\deckfont{9.5}{11}},
 				sources/.style={anchor=base,text=Teal,font=\sffamily\deckfont{8}{9.5}}]
-				\node[captiontitle] at (3.21,2.84) {ML-KEM compression};
+				\node[captiontitle] at (3.21,2.84) {Quantized GELU};
 				\node[captiontext] at (3.21,2.48)
-				{Round each coefficient\\of \(\mathbb Z_q\) to \(d\) bits.};
+				{Apply GELU to 8-bit\\inputs; one 256-row table.};
 				\node[sources] at (3.21,1.12)
-				{[\href{https://csrc.nist.gov/pubs/fips/203/final}{FIPS 203}]};
+				{zkLLM [SLZ'24]};
 
 				\node[captiontitle] at (8,2.84) {Keccak-256 hashing};
 				\node[captiontext] at (8,2.48)
@@ -362,7 +381,7 @@
 					\href{https://csrc.nist.gov/pubs/fips/203/final}{FIPS 203}/\href{https://csrc.nist.gov/pubs/fips/204/final}{204}]};
 			\end{scope}
 		\end{slidepicture}
-		\note{3 minutes. Each example asks for a function that is simple to state as a table but awkward to write with field operations. Lattice: ML-KEM (FIPS 203) compresses each coefficient in \(\mathbb Z_q\) to \(d\) bits. The compression rounds \(2^d x/q\) and reduces modulo \(2^d\). The table has \(q=3329\) rows, one per input value, shared by every coefficient. The table is the specification, so the lookup states the map directly. Blockchain: Ethereum's Keccak-256 applies the \(\chi\) step to each row of five bits, \(a_i\leftarrow a_i\oplus(\lnot a_{i+1}\land a_{i+2})\). Bits are listed as \(x_0\ldots x_4\). Check that \(00001\) maps to \(00101\) and \(10000\) maps to \(10010\). The map has 32 rows. Complement and AND are awkward for a field circuit, which must first decompose each bit. For a proprietary CBOM \(B\), publish a hiding commitment \(C\) and the required entries. Prove in zero knowledge that you know an opening of \(C\) to an inventory containing both the specified KEM and signature records. This example policy selects parameter sets from FIPS 203 and 204. A related application to software inventories is \href{https://doi.org/10.1145/3832783.3834432}{VeriSBOM}.}
+		\note{3 minutes. Each example asks for a function that is simple to state as a table but awkward to write with field operations. The plot shows the real curve, and the dots mark sample integer inputs, each a table row. Quantized ML: a layer's GELU on 8-bit inputs is a table of 256 rows, one per input value, and the table is the quantized function. The proof is about that quantized function, not the real-valued GELU. Real-valued GELU has no direct field form, so the table is the practical route. Blockchain: Ethereum's Keccak-256 applies the \(\chi\) step to each row of five bits, \(a_i\leftarrow a_i\oplus(\lnot a_{i+1}\land a_{i+2})\). Bits are listed as \(x_0\ldots x_4\). The schematic shows one column, \(00001\) to \(00101\). Check also that \(10000\) maps to \(10010\). The map has 32 rows. Complement and AND are awkward for a field circuit, which must first decompose each bit. For a proprietary CBOM \(B\), publish a hiding commitment \(C\) and the required entries. Prove in zero knowledge that you know an opening of \(C\) to an inventory containing both the specified KEM and signature records. This example policy selects parameter sets from FIPS 203 and 204. A related application to software inventories is \href{https://doi.org/10.1145/3832783.3834432}{VeriSBOM}.}
 	\end{frame}
 	
 	
