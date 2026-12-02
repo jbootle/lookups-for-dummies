@@ -1446,8 +1446,8 @@
 			\draw[edge] (10.45,3.54)--(10.80,3.57);
 			\draw[edge] (10.45,2.51)--(10.80,2.32);
 			\end{scope}
-			\node[smalltype,text=Slate,align=center] at (12.12,1.40)
-			{e.g.\ many RISC operations};
+			\node[smalltype,text=Slate,align=center,anchor=north] at (12.12,1.50)
+			{e.g.\ many RISC operations\\Allows proofs for huge tables};
 		\end{slidepicture}
 		\note{3 minutes. Start with the left side. An unstructured table is an arbitrary
 			list: each query is matched against an entry, and the table has no internal
@@ -1462,34 +1462,35 @@
 	
 	
 	% 12 -------------------------------------------------------------------
-	\begin{frame}{Illustration with four bytes}
+	\begin{frame}{Example: XOR on 24-bit inputs}
 		\begin{slidepicture}{}
-			\node[lab,leftlabel] at (1.00,6.70) {32-bit operands};
-			\node[smalltype,anchor=east,text=Muted] at (14.97,6.70) {Hexadecimal bytes, most significant first};
+			\node[smalltype,text=Ink,anchor=west] at (1.00,7.10)
+			{Single table: \(2^{48}\) rows. Avoid through decomposition.};
+			\begin{scope}[yshift=-0.4cm]
 			\node[lab,leftlabel] at (1.07,5.88) {Word \(a\)};
 			\node[lab,leftlabel] at (1.07,5.02) {Word \(b\)};
 			\foreach \xx/\va/\vb/\vo/\fg/\bg in {
-				4.35/DE/01/DF/Teal/Ice,7.12/AD/23/8E/Blue/Sky,
-				9.89/BE/45/FB/Gold/Sand,12.66/EF/67/88/Clay/Peach}{
+				5.40/DE/01/DF/Teal/Ice,8.50/AD/23/8E/Blue/Sky,
+				11.60/BE/45/FB/Gold/Sand}{
 				\node[cell,fill=\bg,draw=\fg,text=\fg,code,minimum width=1.80cm] at (\xx,5.88) {\va};
 				\node[cell,fill=\bg,draw=\fg,text=\fg,code,minimum width=1.80cm] at (\xx,5.02) {\vb};
 				\draw[edge,draw=\fg] (\xx,4.59)--(\xx,4.02);
-				\only<2->{%
+				%
 					\draw[edge,draw=\fg] (\xx,3.18)--(\xx,2.62);
 					\node[cell,fill=\bg,draw=\fg,text=\fg,code,minimum width=1.80cm] at (\xx,2.16) {\vo};
-				}
+				
 			}
 			\filldraw[fill=Mist,draw=Slate,line width=.7pt] (3.17,3.20) rectangle (13.86,4.00);
-			\node[medium] at (8.52,3.60) {Four reads from one \(2^{16}\)-row byte-XOR table};
-			\only<2->{%
+			\node[medium] at (8.52,3.60) {Three reads, one \(2^{16}\)-row XOR table};
+			%
 				\node[lab,leftlabel] at (1.07,2.16) {Result};
-				\node[smalltype,text=Teal] at (8,1.17) {Concatenate the four output bytes to recover \(a\oplus b\).};
-			}
+			
+			\end{scope}
 		\end{slidepicture}
-		\note{4 minutes. A naive binary 32-bit instruction table has \(2^{64}\) input
-			pairs. For XOR, four independent pairs of bytes index a single 256-by-256
+		\note{4 minutes. A naive binary 24-bit instruction table has \(2^{48}\) input
+			pairs. For XOR, three independent pairs of bytes index a single 256-by-256
 			table. Check one column with the audience before revealing the result.
-			Recombine the four outputs by concatenation. This illustrates the original
+			Recombine the three outputs by concatenation. This illustrates the original
 			Jolt/Lasso decomposition. A generic lookup can handle the explicit byte table. Lasso
 			also exploits the multilinear structure of subtables. Other instructions
 			may require auxiliary tables and a more involved recombination function.}
