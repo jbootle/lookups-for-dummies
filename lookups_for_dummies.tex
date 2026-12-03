@@ -212,7 +212,7 @@
 		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{19.5}{22}]{}
 			\node[leftlabel,text=Slate,font=\sffamily\deckfont{12}{13}] at (.82,7.12)
 			{General-purpose SNARKs are especially suited for\\
-				arithmetic-friendly computations, typically over a finite field.};
+				arithmetic-friendly computations, typically over a large finite field.};
 			\draw[hair] (5.61,1.05)--(5.61,6.20);
 			\draw[hair] (10.39,1.05)--(10.39,6.20);
 			\begin{scope}[yshift=-0.6cm]
@@ -953,33 +953,25 @@
 	\begin{frame}{Checking XOR with a lookup}
 		\begin{slidepicture}{}
 			\node[leftlabel] at (1.05,6.92)
-			{The XOR table \(T_{\mathrm{xor}}\) has one row \((a,b,a\oplus b)\) for each pair of \(w\)-bit operands.};
+			{The XOR table \(T_{\mathrm{xor}}\) has one row \((x_1,x_2,x_1\oplus x_2)\) for each pair of \(w\)-bit operands.};
 			
 			\node[leftlabel,lab] at (1.12,5.99) {Trace instruction};
 			\node[leftlabel,code] at (1.12,5.40) {xor x3, x1, x2};
-			\node[leftlabel] at (1.12,4.77) {\(a=x_1=13,\qquad b=x_2=10\)};
+			\node[leftlabel] at (1.12,4.77) {\(x_1=13,\qquad x_2=10\)};
 			
 			\node[leftlabel,lab] at (8.49,5.99) {Four-bit XOR table (excerpt)};
 			\only<2->{%
 				\fill[Ice] (8.48,3.49) rectangle (14.98,4.15);
 				\draw[Teal,line width=1.3pt] (8.48,3.49)--(8.48,4.15);
 			}
-			\foreach \xx/\heading in {9.16/{Row \(r\)},10.69/{\(a\)},12.16/{\(b\)},14.01/{\(a\oplus b\)}} {
+			\foreach \xx/\heading in {9.70/{\(x_1\)},11.70/{\(x_2\)},13.75/{\(x_1\oplus x_2\)}} {
 				\node[lab] at (\xx,5.37) {\heading};
 			}
 			\draw[hair] (8.48,5.06)--(14.98,5.06);
-			\foreach \rownum/\rightoperand/\result/\yy in {217/9/4/4.51,218/10/7/3.82,219/11/6/3.13} {
-				\node at (9.16,\yy) {\(\rownum\)};
-				\node at (10.69,\yy) {\(13\)};
-				\node at (12.16,\yy) {\(\rightoperand\)};
-				\node at (14.01,\yy) {\(\result\)};
-			}
-			\only<2->{%
-				\node[leftlabel,lab] at (1.12,4.05) {Concatenate the operands\quad \(r=2^w a+b\)};
-				\node[leftlabel,text=Teal] (rowaddress) at (1.12,3.31)
-				{\(\bigl(\underbrace{\mathtt{1101}}_{13}\,\underbrace{\mathtt{1010}}_{10}\bigr)_2=218\)};
-				\draw[activeedge] ([xshift=2.5mm]rowaddress.east)
-				-- (6.90,3.31) -- (7.43,3.82) -- (8.38,3.82);
+			\foreach \rightoperand/\result/\yy in {9/4/4.51,10/7/3.82,11/6/3.13} {
+				\node at (9.70,\yy) {\(13\)};
+				\node at (11.70,\yy) {\(\rightoperand\)};
+				\node at (13.75,\yy) {\(\result\)};
 			}
 			\only<3->{%
 				\draw[hair] (1.05,2.49)--(14.98,2.49);
@@ -993,9 +985,8 @@
 		\note{2 minutes. An XOR table contains one row for every ordered pair of
 			unsigned \(w\)-bit operands. Use \(w=4\) to display the same small
 			values as in the 32-bit trace. Their upper bits there are all zero.
-			Number rows from zero, ordering first by \(a\) and then by \(b\).
-			Concatenating the two four-bit inputs gives the address
-			\(16\cdot13+10=218\). Read the output 7 from that row. The lookup query
+			Find the row with \(x_1=13\) and \(x_2=10\), and read the
+			output 7 from it. The lookup query
 			uses the two source values before the instruction and the claimed
 			destination value after it. Membership binds all three together. Collect
 			one such triple from each XOR step and prove all the memberships in a batch.}
@@ -1795,38 +1786,43 @@
         \begin{scope}[
           topic/.style={leftlabel,font=\sffamily\bfseries\deckfont{11.5}{14}},
           citekey/.style={leftlabel,text=Slate,font=\sffamily\deckfont{9.7}{11.5}},
-          body/.style={anchor=west,align=flush left,text width=11.22cm,
-                       font=\sffamily\deckfont{11.3}{13.5}}
+          body/.style={anchor=west,align=flush left,text width=10.80cm,
+                       font=\sffamily\deckfont{10.8}{12.8}}
         ]
           % First challenge
           \node[topic] at (.92,6.78) {Lattice rings};
-          \node[body] at (3.93,6.78)
+          \node[body] at (4.35,6.78)
             {Over (lattice-friendly) rings that split into CRT factors, one multiset test is insufficient for soundness of LogUp (more in the next slide).};
     
           % First solution, revealed in place
           \only<2-|handout:1>{%
-            \node[topic,text=Teal] at (.92,5.24) {Ring-Lookup};
-            \node[citekey] at (.92,4.82)
+            \node[topic,text=Teal] at (.92,5.66) {Ring-Lookup};
+            \node[citekey] at (.92,5.24)
               {\paperref{2026/471}{[\textcolor{Teal}{\textbf{\underline{B}}}G%
                 \textcolor{Teal}{\textbf{\underline{P}}}S26]}};
-            \node[body] at (3.93,5.03)
+            \node[body] at (4.35,5.45)
               {Assign each table entry a unique tag and check each queried value against the tag to force \textit{every} CRT factor to match.};
           }
     
-          \draw[hair] (.92,4.14) -- (15.15,4.14);
+          \draw[hair] (.92,4.60) -- (15.15,4.60);
     
           % Second challenge
-          \node[topic] at (.92,3.25) {Hashing};
-          \node[body] at (3.93,3.25)
-            {LogUp does not work over small- characteristic fields. Also, Merkle commitments lack the rich algebraic structure of KZG.};
+          \node[topic] at (.92,4.05) {Hashing};
+          \node[body] at (4.35,4.05)
+            {LogUp does not work over small-characteristic fields. Also, Merkle commitments lack the rich algebraic structure of KZG.};
     
           % Second solution, revealed in place
           \only<2-|handout:1>{%
-            \node[topic,text=Teal] at (.92,1.71) {Hash-Lookup};
-            \node[citekey] at (.92,1.29)
+            \node[topic,text=Teal] at (.92,2.91) {Hash-Lookup};
+            \node[citekey] at (.92,2.49)
               {\paperref{2026/2581}{[BGN\textcolor{Teal}{\textbf{\underline{P}}}SS26]}};
-            \node[body] at (3.93,1.50)
+            \node[body] at (4.35,2.70)
               {Use Kedlaya-Umans (KU) polynomial preprocessing  for fast online evaluation while avoiding expensive preprocessing validation inside a general-purpose SNARK.};
+            \node[topic,text=Teal] at (.92,1.51) {Boolean-Lookup};
+            \node[citekey] at (.92,1.09)
+              {[\textcolor{Teal}{\textbf{\underline{B}}}BCR26]};
+            \node[body] at (4.35,1.30)
+              {One-hot preprocessing of the lookup map, then sum-checks over tensor codes. Works over binary fields.};
           }
         \end{scope}
       \end{slidepicture}
@@ -1838,7 +1834,9 @@
     
         Hash-Lookup reduces the address coordinates modulo the vanishing
         polynomial of the query domain to keep the composition small.
-        Reed--Muller proximity and evaluation tests certify the KU encoding.}
+        Reed--Muller proximity and evaluation tests certify the KU encoding.
+
+        Boolean-Lookup fixes the lookup map at preprocessing and commits to one one-hot matrix per tensor dimension. Online, the prover commits to the queries and the table, the verifier picks a random position of the encoded queries, and two product sum-checks show that the table weighted at that position gives the same value and that the weights match the one-hot index. The theorem is stated for fields of characteristic two. These are draft results.}
     \end{frame}
 	
 % Setting the scene: lookups over rings -----------------------------------------
@@ -2006,48 +2004,48 @@
             \draw[hair] (.82,\y) -- (15.18,\y);
     
           \node[lab,leftlabel] at (1.00,6.58) {Scheme};
-          \node[head] at (4.57,6.58) {Setting};
-          \node[head] at (7.40,6.58) {Proof size and\\verification};
-          \node[head] at (9.96,6.58) {Table\\preprocessing};
-          \node[head] at (13.33,6.58) {Online prover};
+          \node[head] at (5.25,6.58) {Setting};
+          \node[head] at (8.20,6.58) {Proof size and\\verification};
+          \node[head] at (10.65,6.58) {Table\\preprocessing};
+          \node[head] at (13.55,6.58) {Online prover};
     
           % Ring-Lookups
           \node[scheme] at (1.00,5.73) {Ring-Lookups};
           \node[citekey] at (1.00,5.33)
             {\paperref{2026/471}{[\textcolor{Teal}{\textbf{\underline{B}}}G%
               \textcolor{Teal}{\textbf{\underline{P}}}S26]}};
-          \node[entry] at (4.57,5.53) {Lattice-based};
-          \node[entry] at (7.40,5.53)
+          \node[entry] at (5.25,5.53) {Lattice-based};
+          \node[entry] at (8.20,5.53)
             {Proof \(O(\log(N+k))\)\\Verify \(O(\sqrt{N+k})\)};
-          \node[entry] at (9.96,5.53) {\(O(N)\)};
-          \node[entry] at (13.33,5.53) {\(O(N+k)\)};
+          \node[entry] at (10.65,5.53) {\(O(N)\)};
+          \node[entry] at (13.55,5.53) {\(O(N+k)\)};
     
           % TenseUp
           \node[scheme] at (1.00,4.63) {TenseUp};
           \node[citekey] at (1.00,4.23) {\paperref{2026/2435}{[PAZP26]}};
-          \node[entry] at (4.57,4.43) {Hash-based};
-          \node[entry] at (7.40,4.43) {\(O(\log^3 N)\)};
-          \node[entry] at (9.96,4.43) {\(O(N\log^2 N)\)};
-          \node[entry] at (13.33,4.43) {\(O(\sqrt{kN})\)};
+          \node[entry] at (5.25,4.43) {Hash-based};
+          \node[entry] at (8.20,4.43) {\(O(\log^3 N)\)};
+          \node[entry] at (10.65,4.43) {\(O(N\log^2 N)\)};
+          \node[entry] at (13.55,4.43) {\(O(\sqrt{kN})\)};
     
           % Hash-Lookups
           \node[scheme] at (1.00,3.53) {Hash-Lookups};
           \node[citekey] at (1.00,3.13)
             {\paperref{2026/2581}{[BGN\textcolor{Teal}{\textbf{\underline{P}}}SS26]}};
-          \node[entry] at (4.57,3.33) {Hash-based};
-          \node[entry] at (7.40,3.33) {\(\polylog(N)\)};
-          \node[entry] at (9.96,3.33) {\(\widetilde O(N^{1+\epsilon})\)};
-          \node[entry] at (13.33,3.33) {\(k\,\polylog N\)};
+          \node[entry] at (5.25,3.33) {Hash-based};
+          \node[entry] at (8.20,3.33) {\(\polylog(N)\)};
+          \node[entry] at (10.65,3.33) {\(\widetilde O(N^{1+\epsilon})\)};
+          \node[entry] at (13.55,3.33) {\(k\,\polylog N\)};
     
-          % Boolperm
-          \node[scheme] at (1.00,2.43) {Boolperm};
+          % Boolean-Lookups
+          \node[scheme] at (1.00,2.43) {Boolean-Lookups};
           \node[citekey] at (1.00,2.03)
             {[\textcolor{Teal}{\textbf{\underline{B}}}BCR26]};
-          \node[entry] at (4.57,2.23) {Code-based\\(Binary field)};
-          \node[entry] at (7.40,2.23) {\(\polylog(N)\)};
-          \node[entry] at (9.96,2.23)
-            {\(k\,N^{\epsilon}\,\polylog|\mathbb F|\)\\per lookup};
-          \node[entry] at (13.33,2.23)
+          \node[entry] at (5.25,2.23) {Hash-based\\(Binary field)};
+          \node[entry] at (8.20,2.23) {\(\polylog(N)\)};
+          \node[entry] at (10.65,2.23)
+            {\(N^{1+\epsilon}\,\polylog|\mathbb F|\)};
+          \node[entry] at (13.55,2.23)
             {\((N+k)\,\polylog|\mathbb F|\)};
         \end{scope}
     
@@ -2062,8 +2060,8 @@
         For two-dimensional TenseUp, \paperref{2026/2435}{[PAZP26, Table~1]}
         gives \(O(\lambda\sqrt{kN})\) online proving at security parameter
         \(\lambda\). Hash-Lookups uses the static-table construction for fixed
-        \(\epsilon>0\). Boolperm's draft bounds count operations over the
-        binary field \(\mathbb F\), and its preprocessing cost is per lookup: it indexes the lookup map, so it depends on the query addresses and is not reused across batches. The theorem gives indexer cost \(k^{1+1/c_1}\,\polylog|\mathbb F|\) under the constraint \(k^{1/c_1}=N^{1/c_2}\), which equals \(k\,N^{\epsilon}\,\polylog|\mathbb F|\) with \(\epsilon=1/c_2\). This \(\epsilon\) is a different constant from the one for Hash-Lookups.}
+        \(\epsilon>0\). Boolean-Lookups' draft bounds count operations over the
+        binary field \(\mathbb F\), Its preprocessing indexes the lookup map, that is, which table row each query reads, rather than the table values, which the prover commits online. The index is reused for every proof with the same map, for example a fixed circuit wiring. The theorem gives indexer cost \(k^{1+1/c_1}\,\polylog|\mathbb F|\) under the constraint \(k^{1/c_1}=N^{1/c_2}\), which equals \(k\,N^{\epsilon}\,\polylog|\mathbb F|\le N^{1+\epsilon}\,\polylog|\mathbb F|\) with \(\epsilon=1/c_2\) and \(k\le N\). This \(\epsilon\) is a different constant from the one for Hash-Lookups.}
     \end{frame}
     	
 	
