@@ -146,10 +146,10 @@
 		\note{1 minute. Both queries ask for 5. The same table row witnesses both
 			memberships. Ask how a prover could certify an entire batch if the verifier
 			sees only a commitment to the queries and a digest of the table. Return to
-			this table for the four-query examples on slides 17 and 18.}
+			this table for the four-query examples on slides 19 and 20.}
 	\end{frame}
 	
-% 02 -------------------------------------------------------------------
+	% 02 -------------------------------------------------------------------
 	\begin{frame}{SNARK}{Succinct Non-interactive Argument of Knowledge}
 		\begin{slidepicture}{}
 			\node[leftlabel,text=Slate,font=\sffamily\deckfont{14}{17}]
@@ -1128,71 +1128,47 @@
 			trace. Opcode lookups constrain the result for the actual operands, as
 			for XOR. Register and RAM checks must also enforce read/write order.
 			Each read returns the latest write to its address, or the initial value
-			if there has been no write. This is why the load of 6 on the next slide fails.
+			if there has been no write. This is why the load of 6 on slide 6 fails.
 			Bytecode lookups authenticate the fetched instruction. Arithmetic-friendly
 			SNARKs enforce the transition constraints, including program-counter
 			updates and the links between components. The combined proof binds
 			these checks to the same trace, the program digest, and the public I/O.}
 	\end{frame}
 	
-	\begin{frame}{Can you spot the invalid execution?}
-			\begin{slidepicture}{\paperref{2025/105}{Twist and Shout}\refgap\joltbook}
-					\node[leftlabel,text=Muted] at (1.12,6.94)
-					{Initially \(\quad x_1=13,\quad x_2=10,\quad x_4=A,\quad \mem[A]=6\)};
-					\tracehead{Claimed result}
-					\tracerow{5.28}{0x00}{xor x3, x1, x2}{\(x_3\gets 7\)}
-					\tracerow{4.19}{0x04}{sw x3, 0(x4)}{\(\mem[A]\gets 7\)}
-					\only<2|handout:0>{%
-							\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\(x_5\gets 6\)}
-						}
-					\only<3->{%
-							\fill[Peach] (1.04,2.67) rectangle (14.97,3.53);
-							\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\textcolor{Clay}{\(x_5\gets 6\)}}
-							\draw[hair] (1.05,2.29)--(14.97,2.29);
-							\node[medium,text=Clay] at (8,1.66) {The load must return 7, the latest value written to \(A\).};
-						}
-				\end{slidepicture}
-			\note{3 minutes. Keep the load hidden while the audience checks the XOR and
-					the store. Reveal the load, then pause. The initial value 6 really did occur
-					at A, and the address is valid. The store changed the value to 7, so this
-					load is inconsistent with the execution order. Ask which property would
-					force the correct value before revealing the explanation.}
-		\end{frame}
-	
 	\section{Large tables and lookup protocols}
 	
-	% 09 -------------------------------------------------------------------
-	\begin{frame}{What if the table is the specification?}
-		\begin{slidepicture}{\href{https://people.seas.harvard.edu/~salil/cs221/fall02/scribenotes/nov8.pdf}{Shannon counting bound, Vadhan's circuit-complexity notes}}
-			\node[leftlabel,medium] at (1.05,6.56) {A lab access policy};
-			\node[leftlabel,lab] at (1.18,5.67) {Badge};
-			\node[leftlabel,lab] at (3.37,5.67) {Authorized room};
-			\draw[hair] (1.10,5.32)--(6.45,5.32);
-			\foreach \id/\room/\yy in {17/Optics/4.79,42/Cryostat/4.02,58/Optics/3.25}{
-				\node[leftlabel,code] at (1.23,\yy) {\id};
-				\node[leftlabel] at (3.38,\yy) {\room};
-			}
-			\draw[hair] (7.23,2.85)--(7.23,6.68);
-			\node[leftlabel,medium] at (7.94,6.56) {A Boolean truth table};
-			\node[leftlabel,smalltype,text=Muted] at (7.96,5.62) {Input};
-			\foreach \j/\bits/\bit in {0/000/1,1/001/0,2/010/0,3/011/1,4/100/1,5/101/1,6/110/0,7/111/1}{
-				\pgfmathsetmacro{\xx}{8.37+.87*\j}
-				\node[font=\ttfamily\deckfont{9.5}{11},text=Slate] at (\xx,4.98) {\bits};
-				\node[cell,minimum width=.87cm,minimum height=.73cm] at (\xx,4.18) {\(\bit\)};
-			}
-			\node[leftlabel,smalltype,text=Muted] at (7.96,3.28) {Each output bit can be specified independently.};
-			\node[align=center,text=Teal] at (8,1.76)
-			{Almost all \(b\)-input Boolean functions require
-				\(\Omega(2^b/b)\) bounded-fan-in gates.};
-		\end{slidepicture}
-		\note{3 minutes. A lab administrator may grant access case by case. For such
-			a policy the list itself may be the most natural statement. For the counting
-			argument, compare the number of Boolean truth tables with the number of
-			descriptions of a small fan-in-two Boolean circuit over a fixed finite basis.
-			Almost all functions require \(\Omega(2^b/b)\) gates in this model.
-			The counting bound concerns circuit size for typical functions. The next
-			slide relates preprocessing to the online running time of a proof system.}
-	\end{frame}
+	% % 09 -------------------------------------------------------------------
+	% \begin{frame}{What if the table is the specification?}
+	% 	\begin{slidepicture}{\href{https://people.seas.harvard.edu/~salil/cs221/fall02/scribenotes/nov8.pdf}{Shannon counting bound, Vadhan's circuit-complexity notes}}
+	% 		\node[leftlabel,medium] at (1.05,6.56) {A lab access policy};
+	% 		\node[leftlabel,lab] at (1.18,5.67) {Badge};
+	% 		\node[leftlabel,lab] at (3.37,5.67) {Authorized room};
+	% 		\draw[hair] (1.10,5.32)--(6.45,5.32);
+	% 		\foreach \id/\room/\yy in {17/Optics/4.79,42/Cryostat/4.02,58/Optics/3.25}{
+	% 			\node[leftlabel,code] at (1.23,\yy) {\id};
+	% 			\node[leftlabel] at (3.38,\yy) {\room};
+	% 		}
+	% 		\draw[hair] (7.23,2.85)--(7.23,6.68);
+	% 		\node[leftlabel,medium] at (7.94,6.56) {A Boolean truth table};
+	% 		\node[leftlabel,smalltype,text=Muted] at (7.96,5.62) {Input};
+	% 		\foreach \j/\bits/\bit in {0/000/1,1/001/0,2/010/0,3/011/1,4/100/1,5/101/1,6/110/0,7/111/1}{
+	% 			\pgfmathsetmacro{\xx}{8.37+.87*\j}
+	% 			\node[font=\ttfamily\deckfont{9.5}{11},text=Slate] at (\xx,4.98) {\bits};
+	% 			\node[cell,minimum width=.87cm,minimum height=.73cm] at (\xx,4.18) {\(\bit\)};
+	% 		}
+	% 		\node[leftlabel,smalltype,text=Muted] at (7.96,3.28) {Each output bit can be specified independently.};
+	% 		\node[align=center,text=Teal] at (8,1.76)
+	% 		{Almost all \(b\)-input Boolean functions require
+	% 			\(\Omega(2^b/b)\) bounded-fan-in gates.};
+	% 	\end{slidepicture}
+	% 	\note{3 minutes. A lab administrator may grant access case by case. For such
+	% 		a policy the list itself may be the most natural statement. For the counting
+	% 		argument, compare the number of Boolean truth tables with the number of
+	% 		descriptions of a small fan-in-two Boolean circuit over a fixed finite basis.
+	% 		Almost all functions require \(\Omega(2^b/b)\) gates in this model.
+	% 		The counting bound concerns circuit size for typical functions. The next
+	% 		slide relates preprocessing to the online running time of a proof system.}
+	% \end{frame}
 	
 	% 10 -------------------------------------------------------------------
 	% 13b -------------------------------------------------------------------
@@ -1531,16 +1507,16 @@
 			\node[tree value,chosen] (answer) at (11.05,5.43) {\(5\)};
 			
 			% Low bit 1 gives weights (0,1) within each pair.
-			\draw[branch]     (leaf00)--node[weight,left,xshift=-3pt]  {\(\times 0\)}(pairL);
-			\draw[activeedge] (leaf01)--node[weight,right,xshift=3pt,text=Teal] {\(\times 1\)}(pairL);
-			\draw[branch]     (leaf10)--node[weight,left,xshift=-3pt]  {\(\times 0\)}(pairR);
-			\draw[branch]     (leaf11)--node[weight,right,xshift=3pt]  {\(\times 1\)}(pairR);
-			\node[leftlabel,smalltype] at (13.45,3.98) {LSB \(=1\)};
+			\draw[branch]     (leaf00)--node[weight,left]            {\(0\)}(pairL);
+			\draw[activeedge] (leaf01)--node[weight,right,text=Teal] {\(1\)}(pairL);
+			\draw[branch]     (leaf10)--node[weight,left]            {\(0\)}(pairR);
+			\draw[branch]     (leaf11)--node[weight,right]           {\(1\)}(pairR);
+			\node[leftlabel,smalltype] at (13.35,3.65) {\(\times\)\ LSB \(=1\)};
 			
 			% High bit 0 gives weights (1,0) at the root.
-			\draw[activeedge] (pairL)--node[weight,left,xshift=-3pt,text=Teal] {\(\times 1\)}(answer);
-			\draw[branch]     (pairR)--node[weight,right,xshift=3pt]  {\(\times 0\)}(answer);
-			\node[leftlabel,smalltype] at (13.35,4.86) {MSB \(=0\)};
+			\draw[activeedge] (pairL)--node[weight,left,text=Teal] {\(1\)}(answer);
+			\draw[branch]     (pairR)--node[weight,right]          {\(0\)}(answer);
+			\node[leftlabel,smalltype] at (13.35,4.86) {\(\times\)\ MSB \(=0\)};
 			
 			\node[smalltype] at (11.65,2.02)
 			{Batch addresses \(\mathtt{01},\mathtt{11},\mathtt{10},\mathtt{01}\)};
@@ -1550,6 +1526,8 @@
 			\draw[hair] (8.30,1.62)--(15.12,1.62);
 			\node[cost] at (4.32,1.20)  {\(\Theta(kN)\) dense selector bits};
 			\node[cost] at (11.68,1.20) {\(\Theta(k\log_2 N)\) address bits};
+			\node[smalltype,text=Slate] at (8.00,0.78)
+			{Left: prove a matrix--vector product. Right: prove a tree of bit pointers.};
 		\end{slidepicture}
 		
 		\note{Check \(ST=Q\) and enforce that each row of \(S\) has a single 1
@@ -1811,24 +1789,75 @@
 			at (8,4.5) {Post-Quantum Solutions?};
 		\end{pagepicture}
 	\end{frame}
+
+    \begin{frame}{Post-quantum LogUp?}
+      \begin{slidepicture}[yshift=1mm]{}
+        \begin{scope}[
+          topic/.style={leftlabel,font=\sffamily\bfseries\deckfont{11.5}{14}},
+          citekey/.style={leftlabel,text=Slate,font=\sffamily\deckfont{9.7}{11.5}},
+          body/.style={anchor=west,align=flush left,text width=11.22cm,
+                       font=\sffamily\deckfont{11.3}{13.5}}
+        ]
+          % First challenge
+          \node[topic] at (.92,6.78) {Lattice rings};
+          \node[body] at (3.93,6.78)
+            {Over (lattice-friendly) rings that split into CRT factors, one multiset test is insufficient for soundness of LogUp (more in the next slide).};
+    
+          % First solution, revealed in place
+          \only<2-|handout:1>{%
+            \node[topic,text=Teal] at (.92,5.24) {Ring-Lookup};
+            \node[citekey] at (.92,4.82)
+              {\paperref{2026/471}{[\textcolor{Teal}{\textbf{\underline{B}}}G%
+                \textcolor{Teal}{\textbf{\underline{P}}}S26]}};
+            \node[body] at (3.93,5.03)
+              {Assign each table entry a unique tag and check each queried value against the tag to force \textit{every} CRT factor to match.};
+          }
+    
+          \draw[hair] (.92,4.14) -- (15.15,4.14);
+    
+          % Second challenge
+          \node[topic] at (.92,3.25) {Hashing};
+          \node[body] at (3.93,3.25)
+            {LogUp does not work over small- characteristic fields. Also, Merkle commitments lack the rich algebraic structure of KZG.};
+    
+          % Second solution, revealed in place
+          \only<2-|handout:1>{%
+            \node[topic,text=Teal] at (.92,1.71) {Hash-Lookup};
+            \node[citekey] at (.92,1.29)
+              {\paperref{2026/2581}{[BGN\textcolor{Teal}{\textbf{\underline{P}}}SS26]}};
+            \node[body] at (3.93,1.50)
+              {Use Kedlaya-Umans (KU) polynomial preprocessing  for fast online evaluation while avoiding expensive preprocessing validation inside a general-purpose SNARK.};
+          }
+        \end{scope}
+      \end{slidepicture}
+    
+      \note{In the CRT example, each coordinate has the multiset \(\{1,2\}\).
+        Ring-Lookup replaces each term \(1/(X-v)\) with \(1/(X-v-Y\tau)\),
+        binding the value \(v\) to its tag \(\tau\). The query tag must belong
+        to the same exceptional set as the table tags.
+    
+        Hash-Lookup reduces the address coordinates modulo the vanishing
+        polynomial of the query domain to keep the composition small.
+        Reed--Muller proximity and evaluation tests certify the KU encoding.}
+    \end{frame}
 	
 % Setting the scene: lookups over rings -----------------------------------------
-	\begin{frame}{Lookups over rings}
+	\begin{frame}{LogUp over rings?}
 		\begin{slidepicture}{}
-			\node[smalltype,text=Slate] at (8.00,7.10)
-			{Lookup arguments so far were built over fields.};
+			\node[text=Slate] at (8.00,6.60)
+			{LogUp-style lookup arguments are built to work over fields.};
 
 			\fill[Mist] (0.90,3.20) rectangle (4.90,5.30);
 			\draw[draw=Slate,line width=.85pt] (0.90,3.20) rectangle (4.90,5.30);
 			\node[font=\sffamily\bfseries\deckfont{13}{16}] at (2.90,4.74) {Fields};
 			\node[smalltype,text=Muted] at (2.90,4.18) {LogUp, Plookup, Lasso};
-			\node[smalltype,text=Muted] at (2.90,3.78) {one multiset test};
+			\node[smalltype,text=Muted] at (2.90,3.78) {(use KZG commitments)};
 
 			\fill[Ice] (6.00,3.20) rectangle (10.00,5.30);
 			\draw[draw=Teal,line width=1.25pt] (6.00,3.20) rectangle (10.00,5.30);
 			\node[font=\sffamily\bfseries\deckfont{13}{16},text=Teal] at (8.00,4.74) {Rings};
 			\node[smalltype,text=Muted] at (8.00,4.18) {lattice commitments};
-			\node[smalltype,text=Muted] at (8.00,3.78) {post-quantum security};
+			\node[smalltype,text=Muted] at (8.00,3.78) {(post-quantum security)};
 
 			\fill[Mist] (11.10,3.20) rectangle (15.10,5.30);
 			\draw[draw=Slate,line width=.85pt] (11.10,3.20) rectangle (15.10,5.30);
@@ -1836,9 +1865,11 @@
 			\node[smalltype,text=Muted] at (13.10,4.18) {Does LogUp carry over};
 			\node[smalltype,text=Muted] at (13.10,3.78) {to a ring unchanged?};
 
-			
-			
+			\draw[edge] (4.90,4.25)--(6.00,4.25);
+			\draw[edge] (10.00,4.25)--(11.10,4.25);
 
+			\node[text=Slate] at (8.00,1.90)
+			{The next slide shows why the na\"ive answer is no.};
 		\end{slidepicture}
 		\note{1 minute. Lookup arguments for the fields used in pairing-based and
 			hash-based systems are well developed. Lattice-based systems need lookups over
@@ -1850,7 +1881,7 @@
 	% Proposed (feedback): why LogUp needs a fix over rings -----------------------
 	\begin{frame}{Why LogUp needs a fix over rings}
 		\begin{slidepicture}{}
-			\node[smalltype,text=Slate] at (8.00,7.10)
+			\node[text=Slate] at (8.00,7.10)
 			{LogUp checks that the queries and the table agree as multisets.};
 
 			\node[medium] at (3.90,5.95) {Over a field};
@@ -1866,9 +1897,12 @@
 			\node[smalltype,text=Ink] at (11.10,4.25) {coordinates of different rows can match.};
 			\node[smalltype,text=Clay] at (11.10,3.88) {The construction is broken.};
 
-			\node[font=\sffamily\bfseries\deckfont{12}{14},text=Teal] at (8.00,2.62) {Fix: give each row its own tag};
-			\node[smalltype,text=Slate,align=center,anchor=north] at (8.00,2.40)
-			{A tag is an element of a challenge set,\\whose differences are invertible.\\A claimed entry must carry its row's tag.\\This is what our work does (Ring-LogUp).};
+			\node[font=\sffamily\bfseries\deckfont{12}{14},text=Teal] at (8.00,2.35)
+			{Our Fix (Ring-LogUp): give each row its own tag.};
+			\node[smalltype,text=Slate] at (8.00,1.80)
+            {Tags are element of a challenge set with invertible pair-wise differences.}; 
+            \node[smalltype,text=Slate] at (8.00,1.20)
+            {A claimed entry must carry its row's tag.};
 		\end{slidepicture}
 		\note{2 minutes. Over a field, LogUp checks the queries against the table as
 			multisets, and one test suffices. Over a ring, the test runs in each CRT
@@ -1880,65 +1914,169 @@
 	
 	
 		% 17 -------------------------------------------------------------------
+    \begin{frame}{Ring-LogUp \paperref{2026/471}{[\textcolor{Teal}{\textbf{\underline{B}}}G%
+      \textcolor{Teal}{\textbf{\underline{P}}}S26]}}
+      \begin{slidepicture}{}
+        \node[leftlabel,text=Muted] at (1.05,6.90)
+          {A lattice ring in CRT coordinates \(\qquad
+           R=\mathbb Z_q[X]/(X^d+1)\simeq R_1\times R_2\)};
+    
+        \node[lab,leftlabel] at (1.10,6.16) {Two table rows in CRT coordinates};
+        \node[smalltype,leftlabel] at (1.10,5.73)
+          {Each entry \(t\) is a pair \((t_1,t_2)\in R_1\times R_2\).};
+    
+        \node[lab,leftlabel] at (8.86,6.16) {A query with mixed CRT coordinates};
+        \node[smalltype,leftlabel] at (8.86,5.73)
+          {\textcolor{Teal}{First from row~1}, \textcolor{Blue}{second from row~2}.};
+    
+        % Table entries (1,1) and (2,2)
+        \foreach \xx/\val/\yy/\bg/\fg in {
+          2.15/1/4.99/Ice/Teal, 3.88/1/4.99/Ice/Teal,
+          2.15/2/3.84/Sky/Blue, 3.88/2/3.84/Sky/Blue}{
+          \node[cell,minimum width=1.65cm,fill=\bg,draw=\fg,text=\fg]
+            at (\xx,\yy) {\(\val\)};
+        }
+    
+        % Mixed query (1,2)
+        \node[cell,minimum width=1.65cm,fill=Ice,draw=Teal,text=Teal]
+          at (9.66,4.44) {\(1\)};
+        \node[cell,minimum width=1.65cm,fill=Sky,draw=Blue,text=Blue]
+          at (11.39,4.44) {\(2\)};
+        \node[anchor=west,smalltype,text=Clay] at (12.62,4.44) {absent from \(T\)};
+    
+        \draw[edge,draw=Teal] (6.62,4.99) to[out=0,in=165] (8.71,4.66);
+        \draw[edge,draw=Blue,rounded corners=3pt]
+          (6.62,3.84)--(7.50,3.59)--(11.39,3.59)--(11.39,4.03);
+        \draw[hair] (1.10,3.01)--(14.90,3.01);
+    
+        % First reveal: why the mixed queries pass
+        \only<1|handout:0>{%
+          \node[leftlabel,smalltype,text=Muted] at (5.03,4.99) {row 1};
+          \node[leftlabel,smalltype,text=Muted] at (5.03,3.84) {row 2};
+    
+          \node[medium,text=Clay] at (8,2.45)
+            {LogUp checks the two coordinate multisets independently.};
+          \node[smalltype,align=center] at (8,1.59)
+            {For the query batch \(\bigl[(1,2),(2,1)\bigr]\), each coordinate has
+             multiset \(\{1,2\}\), just as in \(T\).\\[2pt]
+             The test accepts even though neither queried pair is a table row.};
+        }
+    
+        % Second reveal: how a common row tag rules out the swap
+        \only<2-|handout:1>{%
+          \node[leftlabel,smalltype,text=Teal] at (4.98,4.99) {tag \(\tau_1\)};
+          \node[leftlabel,smalltype,text=Blue] at (4.98,3.84) {tag \(\tau_2\)};
+    
+          \node[medium,text=Teal,align=center] at (8,2.26)
+            {Our Solution: Use a common row tag\\
+             to bind the two coordinates of each entry};
+          \node[smalltype,align=center] at (8,1.30)
+            {Checking each queried value with its tag forces both CRT coordinates to match the same row.};
+        }
+      \end{slidepicture}
+    
+      \note{3 minutes. The figure shows the first query in the batch
+        \((1,2),(2,1)\). The first CRT factor sees \(1,2\) and the second
+        sees \(2,1\). Both are permutations of the table projection \(1,2\),
+        so the untagged LogUp identity holds with both table multiplicities
+        equal to one.
+    
+        In Ring-LogUp, distinct row tags differ by a unit, so they remain
+        distinct in every CRT factor. The query tag must belong to the same
+        admissible set. For the mixed query shown, the first coordinate would
+        require tag \(\tau_1\) and the second would require tag \(\tau_2\).
+        No admissible tag can satisfy both requirements.}
+    \end{frame}
+	
 	% 18 -------------------------------------------------------------------
 	% Proposed (feedback): comparison table -------------------------------------------
 	\begin{frame}{Comparing post-quantum lookups}
-		\begin{slidepicture}{}
-			\node[lab,leftlabel] at (1.00,6.70) {Construction};
-			\node[lab,leftlabel] at (4.62,6.70) {Table preparation};
-			\node[lab,leftlabel] at (8.01,6.70) {Online prover};
-			\node[lab,leftlabel] at (11.68,6.70) {Setting};
-			\draw[hair] (.95,6.35)--(15.02,6.35);
-
-			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,5.85) {Ring lookups};
-			\node[leftlabel,smalltype,text=Muted] at (1.00,5.42) {Ring-LogUp};
-			\node[leftlabel,smalltype] at (4.62,5.55) {No table index};
-			\node[leftlabel,smalltype] at (8.01,5.55) {\(O(N+\mathrm{poly}(d)\,k)\)};
-			\node[leftlabel,smalltype] at (11.68,5.55) {Lattice commitments};
-			\draw[hair] (.95,4.93)--(15.02,4.93);
-
-			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,4.45) {TenseUp};
-			\node[leftlabel,smalltype] at (4.62,4.30) {\(O(N\log^2 N)\)};
-			\node[leftlabel,smalltype] at (8.01,4.30) {\(O(\lambda\sqrt{kN})\)};
-			\node[leftlabel,smalltype] at (11.68,4.30) {Hashing, 2-D code};
-			\draw[hair] (.95,3.68)--(15.02,3.68);
-
-			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,3.20) {Hash lookups};
-			\node[leftlabel,smalltype,text=Muted] at (1.00,2.90) {Basumata et al.};
-			\node[leftlabel,smalltype] at (4.62,3.05) {\(\widetilde O(N^{1+\epsilon})\)};
-			\node[leftlabel,smalltype] at (8.01,3.05) {\(k\,\mathrm{polylog}\,N\)};
-			\node[leftlabel,smalltype] at (11.68,3.05) {Hashing, static table};
-			\draw[hair] (.95,2.45)--(15.02,2.45);
-
-			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,1.95) {Boolean lookups};
-			\node[leftlabel,smalltype,text=Muted] at (1.00,1.65) {Boolperm};
-			\node[leftlabel,smalltype,align=left] at (4.62,1.92) {None; indexer\\\(k^{1+1/c}\)};
-			\node[leftlabel,smalltype,align=left] at (8.01,1.92) {\(O((N+k)\,\mathrm{polylog}|\mathbb F|)\)};
-			\node[leftlabel,smalltype,align=left] at (11.68,1.92) {Binary field,\\code-based};
-
-			\node[smalltype,text=Muted] at (8.00,0.88)
-			{\(d\) ring degree; \(\lambda\) security parameter; \(\epsilon>0\), \(c\ge 5\) constants; \(k\) queries; \(N\) table size.};
-		\end{slidepicture}
-		\note{3 minutes. Read the table row by row, not column by column: each row is a
-			different construction with its own assumptions. The ring rows count operations
-			over the ring, while the Boolean-lookup row counts operations over a binary field,
-			so the field-size overhead needs its own column before a fair comparison. The
-			Boolperm bounds come from the lookup theorem of the boolperm draft, which still
-			has open inline notes on its PCPP prover-size bound, so present them as a draft
-			result. The asymptotic entries are the ones already on the post-quantum slide. The Boolean indexer depends on \(k\), not on the table size \(N\), because the index only encodes the lookup map from the \(k\) queries to the table rows. The table itself is committed online and is not preprocessed, so its size enters the prover cost \((N+k)\). The constant \(c\) is a tensor dimension of the code, and the theorem requires \(k^{1/c_1}=N^{1/c_2}\), so \(k\) and \(N\) are tied together by the construction.}
-	\end{frame}
-	
+      \begin{slidepicture}{}
+        \node[leftlabel,text=Slate,font=\sffamily\deckfont{11}{13}] at (.92,7.29)
+          {Looking up \(k\) values in a table of \(N\) rows, with \(k\ll N\) and fixed security parameters.};
+    
+        \begin{scope}[
+          head/.style={lab,align=center},
+          scheme/.style={leftlabel,font=\sffamily\bfseries\deckfont{10.7}{12.5}},
+          citekey/.style={leftlabel,text=Slate,font=\sffamily\deckfont{9.7}{11.5}},
+          entry/.style={align=center,font=\sffamily\deckfont{10.2}{12.4}}
+        ]
+          \fill[white] (.82,1.67) rectangle (15.18,7.00);
+          \foreach \y in {6.08,4.98,3.88,2.78,1.67}
+            \draw[hair] (.82,\y) -- (15.18,\y);
+    
+          \node[lab,leftlabel] at (1.00,6.58) {Scheme};
+          \node[head] at (4.57,6.58) {Setting};
+          \node[head] at (7.40,6.58) {Proof size and\\verification};
+          \node[head] at (9.96,6.58) {Table\\preprocessing};
+          \node[head] at (13.33,6.58) {Online prover};
+    
+          % Ring-Lookups
+          \node[scheme] at (1.00,5.73) {Ring-Lookups};
+          \node[citekey] at (1.00,5.33)
+            {\paperref{2026/471}{[\textcolor{Teal}{\textbf{\underline{B}}}G%
+              \textcolor{Teal}{\textbf{\underline{P}}}S26]}};
+          \node[entry] at (4.57,5.53) {Lattice-based};
+          \node[entry] at (7.40,5.53)
+            {Proof \(O(\log(N+k))\)\\Verify \(O(\sqrt{N+k})\)};
+          \node[entry] at (9.96,5.53) {\(O(N)\)};
+          \node[entry] at (13.33,5.53) {\(O(N+k)\)};
+    
+          % TenseUp
+          \node[scheme] at (1.00,4.63) {TenseUp};
+          \node[citekey] at (1.00,4.23) {\paperref{2026/2435}{[PAZP26]}};
+          \node[entry] at (4.57,4.43) {Hash-based};
+          \node[entry] at (7.40,4.43) {\(O(\log^3 N)\)};
+          \node[entry] at (9.96,4.43) {\(O(N\log^2 N)\)};
+          \node[entry] at (13.33,4.43) {\(O(\sqrt{kN})\)};
+    
+          % Hash-Lookups
+          \node[scheme] at (1.00,3.53) {Hash-Lookups};
+          \node[citekey] at (1.00,3.13)
+            {\paperref{2026/2581}{[BGN\textcolor{Teal}{\textbf{\underline{P}}}SS26]}};
+          \node[entry] at (4.57,3.33) {Hash-based};
+          \node[entry] at (7.40,3.33) {\(\polylog(N)\)};
+          \node[entry] at (9.96,3.33) {\(\widetilde O(N^{1+\epsilon})\)};
+          \node[entry] at (13.33,3.33) {\(k\,\polylog N\)};
+    
+          % Boolperm
+          \node[scheme] at (1.00,2.43) {Boolperm};
+          \node[citekey] at (1.00,2.03)
+            {[\textcolor{Teal}{\textbf{\underline{B}}}ootle26]};
+          \node[entry] at (4.57,2.23) {Code-based\\(Binary field)};
+          \node[entry] at (7.40,2.23) {\(\polylog(N)\)};
+          \node[entry] at (9.96,2.23)
+            {\(k^{1+1/c}\,\polylog|\mathbb F|\)\\per lookup};
+          \node[entry] at (13.33,2.23)
+            {\(O((N+k)\,\polylog|\mathbb F|)\)};
+        \end{scope}
+    
+        \node[align=center,text=Teal,font=\sffamily\bfseries\deckfont{12}{14}]
+          at (8,1.19)
+          {Challenge: get practical efficiency close to pairing-based constructions};
+      \end{slidepicture}
+    
+      \note{A single bound in the combined column applies to both proof size
+        and verification. Ring-Lookups uses Greyhound at fixed ring degree,
+        and its \(O(N)\) preprocessing counts the initial table commitment.
+        For two-dimensional TenseUp, \paperref{2026/2435}{[PAZP26, Table~1]}
+        gives \(O(\lambda\sqrt{kN})\) online proving at security parameter
+        \(\lambda\). Hash-Lookups uses the static-table construction for fixed
+        \(\epsilon>0\). Boolperm's draft bounds count operations over the
+        binary field \(\mathbb F\), and its preprocessing cost is per lookup.}
+    \end{frame}
+    	
 	
 	
 	% Proposed (feedback): open questions -----------------------------------------------
 	\begin{frame}{Open questions}
 		\begin{slidepicture}{}
 			\node[anchor=north west,align=left,text width=13.6cm,text=Ink,font=\sffamily\deckfont{13}{16}] at (1.00,6.60) {%
-			\(\bullet\)\ Can ring lookups get sublinear prover time in the table length, using table preprocessing?\\[1.1ex]
-			\(\bullet\)\ Can a linear-time, code-based IOP replace the polynomial IOP for ring tables?\\[1.1ex]
-			\(\bullet\)\ Which lattice commitment gives the cheapest verifier for ring lookups?\\[1.1ex]
-			\(\bullet\)\ Is CRT swapping a feature or a bug for other ring-valued protocols?\\[1.1ex]
-			\(\bullet\)\ Where else can tagging help?\\[1.1ex]
+			\(\bullet\)\ {\small Can we achieve ring lookups with sublinear prover time using table preprocessing?}\\[1.1ex]
+			\(\bullet\)\ {\small Can a linear-time, code-based IOP replace the polynomial IOP for ring tables?}\\[1.1ex]
+			\(\bullet\)\ {\small Which lattice commitment gives the cheapest verifier for ring lookups?}\\[1.1ex]
+			\(\bullet\)\ {\small Is CRT swapping a feature or a bug for other ring-valued protocols?}\\[1.1ex]
+            \(\bullet\)\ {\small Where else can tagging help?}\\[1.1ex]
 			
 			};
 		\end{slidepicture}
@@ -1948,25 +2086,34 @@
 			any of them.}
 	\end{frame}
 	
-	% Summary ----------------------------------------------------------------------
-	\begin{frame}{Summary}
-		\begin{slidepicture}{}
-			\node[anchor=north west,align=left,text width=13.6cm,text=Ink,font=\sffamily\deckfont{14}{17}] at (1.00,6.40) {%
-			\(\bullet\)\ Ring-LogUp: a lookup argument over lattice rings\\[1.2ex]
-			\(\bullet\)\ Arbitrary ring elements and unstructured tables\\[1.2ex]
-			\(\bullet\)\ A polynomial IOP with no table preprocessing\\[1.2ex]
-			\(\bullet\)\ Application: verifiable RAM over lattice rings
-			};
-					\node[font=\sffamily\bfseries\deckfont{20}{24}] at (8.00,2.00) {Questions?};
-		\end{slidepicture}
-		\note{1 minute. Ring-LogUp handles arbitrary ring elements and unstructured tables,
-			and needs no table preprocessing. It is applied to verifiable RAM.}
-	\end{frame}
 	
-% \section{Verifiable execution}
+	
+	% \section{Verifiable execution}
 	
 	% % 19 -------------------------------------------------------------------
-	
+	% \begin{frame}{Can you spot the invalid execution?}
+		% 	\begin{slidepicture}{\paperref{2025/105}{Twist and Shout}\refgap\joltbook}
+			% 		\node[leftlabel,text=Muted] at (1.12,6.94)
+			% 		{Initially \(\quad x_1=13,\quad x_2=10,\quad x_4=A,\quad \mem[A]=6\)};
+			% 		\tracehead{Claimed result}
+			% 		\tracerow{5.28}{0x00}{xor x3, x1, x2}{\(x_3\gets 7\)}
+			% 		\tracerow{4.19}{0x04}{sw x3, 0(x4)}{\(\mem[A]\gets 7\)}
+			% 		\only<2|handout:0>{%
+				% 			\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\(x_5\gets 6\)}
+				% 		}
+			% 		\only<3->{%
+				% 			\fill[Peach] (1.04,2.67) rectangle (14.97,3.53);
+				% 			\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\textcolor{Clay}{\(x_5\gets 6\)}}
+				% 			\draw[hair] (1.05,2.29)--(14.97,2.29);
+				% 			\node[medium,text=Clay] at (8,1.66) {The load must return 7, the latest value written to \(A\).};
+				% 		}
+			% 	\end{slidepicture}
+		% 	\note{3 minutes. Keep the load hidden while the audience checks the XOR and
+			% 		the store. Reveal the load, then pause. The initial value 6 really did occur
+			% 		at A, and the address is valid. The store changed the value to 7, so this
+			% 		load is inconsistent with the execution order. Ask which property would
+			% 		force the correct value before revealing the explanation.}
+		% \end{frame}
 	
 	% % 20 -------------------------------------------------------------------
 	% \begin{frame}{Verifiable Execution: zkVM}
@@ -2016,5 +2163,39 @@
 			% 		distinguish execution soundness from zero knowledge and discuss how the
 			% 		backend protects private inputs and the trace when privacy is required.}
 		% \end{frame}
+
+        \begin{frame}[plain,noframenumbering]{Summary}
+          \begin{pagepicture}
+            \fill[white] (0,0) rectangle (8,9);
+            \fill[Ink]   (8,0) rectangle (16,9);
+        
+            % Left half: summary
+            \node[leftlabel,text=Ink,font=\sffamily\bfseries\deckfont{22}{25}]
+              at (.80,8.02) {\insertframetitle};
+        
+            \node[anchor=west,inner sep=0pt] at (.80,4.55) {%
+              \begin{minipage}{6.65cm}
+                \setbeamercolor{itemize item}{fg=Teal}
+                \setbeamertemplate{itemize item}{\textbullet}
+                \begin{itemize}
+                  \small\raggedright
+                  \setlength{\itemsep}{1em}
+                  \item \textbf{Ring-LogUp:} a lookup argument
+                        \mbox{over lattice rings}
+                  \item Arbitrary ring elements and \mbox{unstructured tables}
+                  \item A polynomial IOP with \mbox{no table preprocessing}
+                  \item \textbf{Application:} verifiable RAM
+                        \mbox{over lattice rings}
+                \end{itemize}
+              \end{minipage}%
+            };
+        
+            % Right half: cartoon and closing caption
+            \node[align=center,inner sep=0pt,text=white,
+                  font=\sffamily\deckfont{17}{20}] at (12,4.55)
+              {\includegraphics[width=6.85cm,height=5.90cm,keepaspectratio]{cartoon.png}\\[.42cm]
+               Thank you! Questions?};
+          \end{pagepicture}
+        \end{frame}
 	
 \end{document}
