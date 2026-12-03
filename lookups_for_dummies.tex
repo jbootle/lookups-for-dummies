@@ -627,48 +627,60 @@
 				detail/.style={align=center,text=Slate,font=\sffamily\deckfont{9.2}{11}}
 				]
 				% The colored strips mark the same two classes as the legend below.
-				\fill[Sand] (.82,4.13) rectangle (15.16,5.43);
-				\fill[Sky]  (.82,1.55) rectangle (15.16,4.13);
-				\fill[Gold] (.82,4.13) rectangle (.91,5.43);
-				\fill[Blue] (.82,1.55) rectangle (.91,4.13);
-				\node[lab,leftlabel] at (1.05,5.94) {Scheme};
-				\node[column head] at (4.31,5.94) {Assumptions};
-				\node[column head] at (6.65,5.94) {Proof size};
-				\node[column head] at (9.15,5.94) {Verification};
-				\node[column head] at (11.67,5.94) {Table\\preprocessing};
-				\node[column head] at (14.14,5.94) {Online prover};
-				\draw[hair] (.91,5.43)--(15.16,5.43);
+				\fill[Sand] (.82,4.62) rectangle (15.16,5.68);
+				\fill[Sky]  (.82,1.44) rectangle (15.16,4.62);
+				\fill[Gold] (.82,4.62) rectangle (.91,5.68);
+				\fill[Blue] (.82,1.44) rectangle (.91,4.62);
+				\node[lab,leftlabel] at (1.05,6.19) {Scheme};
+				\node[column head] at (4.85,6.19) {Assumptions};
+				\node[column head] at (7.00,6.19) {Proof size};
+				\node[column head] at (9.45,6.19) {Verification};
+				\node[column head] at (11.95,6.19) {Table\\preprocessing};
+				\node[column head] at (14.12,6.19) {Online\\prover};
+				\draw[hair] (.91,5.68)--(15.16,5.68);
 				
-				\node[scheme] at (1.05,4.93) {cq};
-				\node[citekey] at (1.05,4.47) {\paperref{2022/1763}{[EFG22]}};
-				\node[entry] at (4.31,4.71) {Pairings};
-				\node[entry] at (6.65,4.71) {\(O(1)\)};
-				\node[entry] at (9.15,4.93) {\(O(1)\) pairings};
-				\node[detail] at (9.15,4.47) {\(O(\log k)\) field ops};
-				\node[entry] at (11.67,4.71) {\(O(N\log N)\)};
-				\node[entry] at (14.14,4.71) {\(O(k\log k)\)};
-				\draw[hair] (.91,4.13)--(15.16,4.13);
+				\node[scheme] at (1.05,5.32) {cq};
+				\node[citekey] at (1.05,4.90)
+				{\paperref{2022/1763}{[EFG22]}};
+				\node[entry] at (4.85,5.12) {Pairings};
+				\node[entry] at (7.00,5.12) {\(O(1)\)};
+				\node[entry] at (9.45,5.32) {\(O(1)\) pairings};
+				\node[detail] at (9.45,4.90) {\(O(\log k)\) field ops};
+				\node[entry] at (11.95,5.12) {\(O(N\log N)\)};
+				\node[entry] at (14.12,5.12) {\(O(k\log k)\)};
+				\draw[hair] (.91,4.62)--(15.16,4.62);
 				
-				\node[scheme] at (1.05,3.64) {{\small Ring-Lookups}};
-				\node[citekey] at (1.05,3.18)
+				\node[scheme] at (1.05,4.26) {{\small Ring-Lookups}};
+				\node[citekey] at (1.05,3.84)
 				{\paperref{2026/471}{[\textcolor{Teal}{\textbf{\underline{B}}}G\textcolor{Teal}{\textbf{\underline{P}}}S26]}};
-				\node[entry] at (4.31,3.42) {Lattices};
-				\node[entry] at (6.65,3.42) {\(O(\log(N+k))\)};
-				\node[entry] at (9.15,3.42) {\(O(\sqrt{N+k})\)};
-				\node[entry] at (11.67,3.42) {\(O(N)\)};
-				\node[entry] at (14.14,3.42) {\(O(N+k)\)};
-				\draw[hair] (.91,2.84)--(15.16,2.84);
+				\node[entry] at (4.85,4.06) {Lattices};
+				\node[entry] at (7.00,4.06) {\(O(\log(N+k))\)};
+				\node[entry] at (9.45,4.06) {\(O(\sqrt{N+k})\)};
+				\node[entry] at (11.95,4.06) {\(O(N)\)};
+				\node[entry] at (14.12,4.06) {\(O(N+k)\)};
+				\draw[hair] (.91,3.56)--(15.16,3.56);
 				
-				\node[scheme] at (1.05,2.35) {{\small Hash-Lookups}};
-				\node[citekey] at (1.05,1.89)
+				\node[scheme] at (1.05,3.20) {{\small Hash-Lookups}};
+				\node[citekey] at (1.05,2.78)
 				{\paperref{2026/2581}{[BGN\textcolor{Teal}{\textbf{\underline{P}}}SS26]}};
-				\node[entry] at (4.31,2.13) {Hashing};
-				\node[entry] at (6.65,2.13) {\(\polylog N\)};
-				\node[entry] at (9.15,2.13) {\(\polylog N\)};
-				\node[entry] at (11.67,2.13) {\(\widetilde O(N^{1+\epsilon})\)};
-				\node[entry] at (14.14,2.13) {\(k\,\polylog N\)};
+				\node[entry] at (4.85,3.00) {Hashing};
+				\node[entry] at (7.00,3.00) {\(\polylog N\)};
+				\node[entry] at (9.45,3.00) {\(\polylog N\)};
+				\node[entry] at (11.95,3.00) {\(\widetilde O(N^{1+\epsilon})\)};
+				\node[entry] at (14.12,3.00) {\(k\,\polylog N\)};
+				\draw[hair] (.91,2.50)--(15.16,2.50);
+				
+				\node[scheme] at (1.05,2.14) {{\small Boolean-Lookups}};
+				\node[citekey] at (1.05,1.72)
+				{[\textcolor{Teal}{\textbf{\underline{B}}}BCR26]};
+				\node[entry] at (4.85,2.14) {Hashing};
+				\node[detail] at (4.85,1.72) {(binary field)};
+				\node[entry] at (7.00,1.94) {\(\polylog N\)};
+				\node[entry] at (9.45,1.94) {\(\polylog N\)};
+				\node[entry] at (11.95,1.94) {\(O(N^{1+\epsilon})\)};
+				\node[entry] at (14.12,1.94) {\(O(N+k)\)};
 			\end{scope}
-			\node[leftlabel,text=Slate,font=\sffamily\deckfont{9}{11}] at (.88,1.09)
+			\node[leftlabel,text=Slate,font=\sffamily\deckfont{9}{11}] at (.88,1.06)
 			{\textcolor{Sand}{\rule{.95em}{.72em}}\hspace{.48em}Non-post-quantum
 				\hspace{1.8em}\textcolor{Sky}{\rule{.95em}{.72em}}\hspace{.48em}Plausibly post-quantum};
 		\end{slidepicture}
@@ -683,7 +695,7 @@
 			give logarithmic communication, square-root verification and linear proving
 			in \(N+k\). For Hash-Lookups, [BGNPSS26, Theorem 1.2] gives the
 			static-table bounds for any fixed \(\epsilon>0\). The tilde hides
-			polylogarithmic factors. In the alphabetic keys, the highlighted B is Jonathan
+			polylogarithmic factors. For Boolean-Lookups, [BBCR26] gives draft bounds over a binary field; the preprocessing indexes the lookup map and costs \(k\,N^{\epsilon}\le N^{1+\epsilon}\), and the \(\polylog|\mathbb F|\) factor is omitted. In the alphabetic keys, the highlighted B is Jonathan
 			Bootle and P is Sikhar Patranabis. The B in [BGNPSS26] is Adarsh Basumata.}
 	\end{frame}
 	
