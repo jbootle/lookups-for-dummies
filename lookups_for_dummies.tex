@@ -2042,13 +2042,13 @@
           % Boolperm
           \node[scheme] at (1.00,2.43) {Boolperm};
           \node[citekey] at (1.00,2.03)
-            {[\textcolor{Teal}{\textbf{\underline{B}}}ootle26]};
+            {[\textcolor{Teal}{\textbf{\underline{B}}}BCR26]};
           \node[entry] at (4.57,2.23) {Code-based\\(Binary field)};
           \node[entry] at (7.40,2.23) {\(\polylog(N)\)};
           \node[entry] at (9.96,2.23)
-            {\(k^{1+1/c}\,\polylog|\mathbb F|\)\\per lookup};
+            {\(k\,N^{\epsilon}\,\polylog|\mathbb F|\)\\per lookup};
           \node[entry] at (13.33,2.23)
-            {\(O((N+k)\,\polylog|\mathbb F|)\)};
+            {\((N+k)\,\polylog|\mathbb F|\)};
         \end{scope}
     
         \node[align=center,text=Teal,font=\sffamily\bfseries\deckfont{12}{14}]
@@ -2063,7 +2063,7 @@
         gives \(O(\lambda\sqrt{kN})\) online proving at security parameter
         \(\lambda\). Hash-Lookups uses the static-table construction for fixed
         \(\epsilon>0\). Boolperm's draft bounds count operations over the
-        binary field \(\mathbb F\), and its preprocessing cost is per lookup.}
+        binary field \(\mathbb F\), and its preprocessing cost is per lookup: it indexes the lookup map, so it depends on the query addresses and is not reused across batches. The theorem gives indexer cost \(k^{1+1/c_1}\,\polylog|\mathbb F|\) under the constraint \(k^{1/c_1}=N^{1/c_2}\), which equals \(k\,N^{\epsilon}\,\polylog|\mathbb F|\) with \(\epsilon=1/c_2\). This \(\epsilon\) is a different constant from the one for Hash-Lookups.}
     \end{frame}
     	
 	
