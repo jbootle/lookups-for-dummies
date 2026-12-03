@@ -212,7 +212,7 @@
 		\begin{slidepicture}[font=\sffamily\bfseries\deckfont{19.5}{22}]{}
 			\node[leftlabel,text=Slate,font=\sffamily\deckfont{12}{13}] at (.82,7.12)
 			{General-purpose SNARKs are especially suited for\\
-				arithmetic-friendly computations, typically over a large finite field.};
+				arithmetic-friendly computations, typically over a large finite field \(\FF\).};
 			\draw[hair] (5.61,1.05)--(5.61,6.20);
 			\draw[hair] (10.39,1.05)--(10.39,6.20);
 			\begin{scope}[yshift=-0.6cm]
@@ -266,17 +266,17 @@
 					captiontext/.style={anchor=north,align=center,smalltype,text=Slate}]
 					\node[captiontitle] at (3.21,2.57) {Circuit satisfiability};
 					\node[captiontext] at (3.21,2.16)
-					{\(N\) gates over a ring \(R\).\\Can the circuit output \(10\)?};
+					{\(N\) gates over \(\FF\).\\Can the circuit output \(10\)?};
 					\node[captiontitle] at (8,2.57) {R1CS};
 					\node[captiontext] at (8,2.16)
-					{For \(A,B,C\in R^{N\times N}\), find\\\(\vec z\in R^N\) satisfying all rows.};
+					{For \(A,B,C\in \FF^{N\times N}\), find\\\(\vec z\in \FF^N\) satisfying all rows.};
 					\node[captiontitle] at (12.79,2.57) {Quadratic equations};
 					\node[captiontext] at (12.79,2.16)
-					{For fixed \(a_{ij},b_i,c\in R\),\\find a solution \(\vec z\in R^N\).};
+					{For fixed \(a_{ij},b_i,c\in \FF\),\\find a solution \(\vec z\in \FF^N\).};
 				\end{scope}
 			\end{scope}
 		\end{slidepicture}
-		\note{2 minutes. Each example asks for a satisfying assignment over a ring \(R\). A general circuit can have \(N\) gates. Here the middle wire carries \(w_2\) directly into the product, so the output is \((w_1+w_2)w_2(w_2+1)\). For example, \(w_1=4\) and \(w_2=1\) give \(10\). In the middle, \(A\), \(B\), and \(C\) act on the same vector. R1CS stands for rank-1 constraint system: each row equates a product of two linear forms to a third linear form. On the right the coefficients are fixed, and the indices run from \(1\) to \(N\). Ask how one might express a gate whose output is specified by a table.}
+		\note{2 minutes. Each example asks for a satisfying assignment over a finite field \(\FF\). A general circuit can have \(N\) gates. Here the middle wire carries \(w_2\) directly into the product, so the output is \((w_1+w_2)w_2(w_2+1)\). For example, \(w_1=4\) and \(w_2=1\) give \(10\). In the middle, \(A\), \(B\), and \(C\) act on the same vector. R1CS stands for rank-1 constraint system: each row equates a product of two linear forms to a third linear form. On the right the coefficients are fixed, and the indices run from \(1\) to \(N\). Ask how one might express a gate whose output is specified by a table.}
 	\end{frame}
 	
 	% Slide 4 -- revised headings and symbolic coefficient modulus q
