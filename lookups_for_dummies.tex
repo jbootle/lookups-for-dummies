@@ -2044,9 +2044,9 @@
           \node[entry] at (5.25,2.23) {Hash-based\\(Binary field)};
           \node[entry] at (8.20,2.23) {\(\polylog(N)\)};
           \node[entry] at (10.65,2.23)
-            {\(N^{1+\epsilon}\,\polylog|\mathbb F|\)};
+            {\(N^{1+\epsilon}\)};
           \node[entry] at (13.55,2.23)
-            {\((N+k)\,\polylog|\mathbb F|\)};
+            {\(O(N+k)\)};
         \end{scope}
     
         \node[align=center,text=Teal,font=\sffamily\bfseries\deckfont{12}{14}]
@@ -2061,7 +2061,7 @@
         gives \(O(\lambda\sqrt{kN})\) online proving at security parameter
         \(\lambda\). Hash-Lookups uses the static-table construction for fixed
         \(\epsilon>0\). Boolean-Lookups' draft bounds count operations over the
-        binary field \(\mathbb F\), Its preprocessing indexes the lookup map, that is, which table row each query reads, rather than the table values, which the prover commits online. The index is reused for every proof with the same map, for example a fixed circuit wiring. The theorem gives indexer cost \(k^{1+1/c_1}\,\polylog|\mathbb F|\) under the constraint \(k^{1/c_1}=N^{1/c_2}\), which equals \(k\,N^{\epsilon}\,\polylog|\mathbb F|\le N^{1+\epsilon}\,\polylog|\mathbb F|\) with \(\epsilon=1/c_2\) and \(k\le N\). This \(\epsilon\) is a different constant from the one for Hash-Lookups.}
+        binary field \(\mathbb F\). The slide omits the \(\polylog|\mathbb F|\) factor in its preprocessing and prover costs. Its preprocessing indexes the lookup map, that is, which table row each query reads, rather than the table values, which the prover commits online. The index is reused for every proof with the same map, for example a fixed circuit wiring. The theorem gives indexer cost \(k^{1+1/c_1}\,\polylog|\mathbb F|\) under the constraint \(k^{1/c_1}=N^{1/c_2}\), which equals \(k\,N^{\epsilon}\,\polylog|\mathbb F|\le N^{1+\epsilon}\,\polylog|\mathbb F|\) with \(\epsilon=1/c_2\) and \(k\le N\). This \(\epsilon\) is a different constant from the one for Hash-Lookups.}
     \end{frame}
     	
 	
