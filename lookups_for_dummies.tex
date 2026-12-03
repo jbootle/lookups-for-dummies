@@ -146,10 +146,10 @@
 		\note{1 minute. Both queries ask for 5. The same table row witnesses both
 			memberships. Ask how a prover could certify an entire batch if the verifier
 			sees only a commitment to the queries and a digest of the table. Return to
-			this table for the four-query examples on slides 19 and 20.}
+			this table for the four-query examples on slides 17 and 18.}
 	\end{frame}
 	
-	% 02 -------------------------------------------------------------------
+% 02 -------------------------------------------------------------------
 	\begin{frame}{SNARK}{Succinct Non-interactive Argument of Knowledge}
 		\begin{slidepicture}{}
 			\node[leftlabel,text=Slate,font=\sffamily\deckfont{14}{17}]
@@ -1128,12 +1128,36 @@
 			trace. Opcode lookups constrain the result for the actual operands, as
 			for XOR. Register and RAM checks must also enforce read/write order.
 			Each read returns the latest write to its address, or the initial value
-			if there has been no write. This is why the load of 6 on slide 6 fails.
+			if there has been no write. This is why the load of 6 on the next slide fails.
 			Bytecode lookups authenticate the fetched instruction. Arithmetic-friendly
 			SNARKs enforce the transition constraints, including program-counter
 			updates and the links between components. The combined proof binds
 			these checks to the same trace, the program digest, and the public I/O.}
 	\end{frame}
+	
+	\begin{frame}{Can you spot the invalid execution?}
+			\begin{slidepicture}{\paperref{2025/105}{Twist and Shout}\refgap\joltbook}
+					\node[leftlabel,text=Muted] at (1.12,6.94)
+					{Initially \(\quad x_1=13,\quad x_2=10,\quad x_4=A,\quad \mem[A]=6\)};
+					\tracehead{Claimed result}
+					\tracerow{5.28}{0x00}{xor x3, x1, x2}{\(x_3\gets 7\)}
+					\tracerow{4.19}{0x04}{sw x3, 0(x4)}{\(\mem[A]\gets 7\)}
+					\only<2|handout:0>{%
+							\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\(x_5\gets 6\)}
+						}
+					\only<3->{%
+							\fill[Peach] (1.04,2.67) rectangle (14.97,3.53);
+							\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\textcolor{Clay}{\(x_5\gets 6\)}}
+							\draw[hair] (1.05,2.29)--(14.97,2.29);
+							\node[medium,text=Clay] at (8,1.66) {The load must return 7, the latest value written to \(A\).};
+						}
+				\end{slidepicture}
+			\note{3 minutes. Keep the load hidden while the audience checks the XOR and
+					the store. Reveal the load, then pause. The initial value 6 really did occur
+					at A, and the address is valid. The store changed the value to 7, so this
+					load is inconsistent with the execution order. Ask which property would
+					force the correct value before revealing the explanation.}
+		\end{frame}
 	
 	\section{Large tables and lookup protocols}
 	
@@ -1507,16 +1531,16 @@
 			\node[tree value,chosen] (answer) at (11.05,5.43) {\(5\)};
 			
 			% Low bit 1 gives weights (0,1) within each pair.
-			\draw[branch]     (leaf00)--node[weight,left]            {\(0\)}(pairL);
-			\draw[activeedge] (leaf01)--node[weight,right,text=Teal] {\(1\)}(pairL);
-			\draw[branch]     (leaf10)--node[weight,left]            {\(0\)}(pairR);
-			\draw[branch]     (leaf11)--node[weight,right]           {\(1\)}(pairR);
-			\node[leftlabel,smalltype] at (13.35,3.65) {\(\times\)\ LSB \(=1\)};
+			\draw[branch]     (leaf00)--node[weight,left,xshift=-3pt]  {\(\times 0\)}(pairL);
+			\draw[activeedge] (leaf01)--node[weight,right,xshift=3pt,text=Teal] {\(\times 1\)}(pairL);
+			\draw[branch]     (leaf10)--node[weight,left,xshift=-3pt]  {\(\times 0\)}(pairR);
+			\draw[branch]     (leaf11)--node[weight,right,xshift=3pt]  {\(\times 1\)}(pairR);
+			\node[leftlabel,smalltype] at (13.45,3.98) {LSB \(=1\)};
 			
 			% High bit 0 gives weights (1,0) at the root.
-			\draw[activeedge] (pairL)--node[weight,left,text=Teal] {\(1\)}(answer);
-			\draw[branch]     (pairR)--node[weight,right]          {\(0\)}(answer);
-			\node[leftlabel,smalltype] at (13.35,4.86) {\(\times\)\ MSB \(=0\)};
+			\draw[activeedge] (pairL)--node[weight,left,xshift=-3pt,text=Teal] {\(\times 1\)}(answer);
+			\draw[branch]     (pairR)--node[weight,right,xshift=3pt]  {\(\times 0\)}(answer);
+			\node[leftlabel,smalltype] at (13.35,4.86) {MSB \(=0\)};
 			
 			\node[smalltype] at (11.65,2.02)
 			{Batch addresses \(\mathtt{01},\mathtt{11},\mathtt{10},\mathtt{01}\)};
@@ -1526,8 +1550,6 @@
 			\draw[hair] (8.30,1.62)--(15.12,1.62);
 			\node[cost] at (4.32,1.20)  {\(\Theta(kN)\) dense selector bits};
 			\node[cost] at (11.68,1.20) {\(\Theta(k\log_2 N)\) address bits};
-			\node[smalltype,text=Slate] at (8.00,0.78)
-			{Left: prove a matrix--vector product. Right: prove a tree of bit pointers.};
 		\end{slidepicture}
 		
 		\note{Check \(ST=Q\) and enforce that each row of \(S\) has a single 1
@@ -1814,11 +1836,9 @@
 			\node[smalltype,text=Muted] at (13.10,4.18) {Does LogUp carry over};
 			\node[smalltype,text=Muted] at (13.10,3.78) {to a ring unchanged?};
 
-			\draw[edge] (4.90,4.25)--(6.00,4.25);
-			\draw[edge] (10.00,4.25)--(11.10,4.25);
+			
+			
 
-			\node[smalltype,text=Slate] at (8.00,1.90)
-			{The next slide shows why the naive answer is no.};
 		\end{slidepicture}
 		\note{1 minute. Lookup arguments for the fields used in pairing-based and
 			hash-based systems are well developed. Lattice-based systems need lookups over
@@ -1846,10 +1866,9 @@
 			\node[smalltype,text=Ink] at (11.10,4.25) {coordinates of different rows can match.};
 			\node[smalltype,text=Clay] at (11.10,3.88) {The construction is broken.};
 
-			\node[font=\sffamily\bfseries\deckfont{12}{14},text=Teal] at (8.00,2.35)
-			{Fix: give each row its own tag};
-			\node[smalltype,text=Slate] at (8.00,1.80)
-			{A claimed entry must carry its row's tag. This is what our work does (Ring-LogUp).};
+			\node[font=\sffamily\bfseries\deckfont{12}{14},text=Teal] at (8.00,2.62) {Fix: give each row its own tag};
+			\node[smalltype,text=Slate,align=center,anchor=north] at (8.00,2.40)
+			{A tag is an element of a challenge set,\\whose differences are invertible.\\A claimed entry must carry its row's tag.\\This is what our work does (Ring-LogUp).};
 		\end{slidepicture}
 		\note{2 minutes. Over a field, LogUp checks the queries against the table as
 			multisets, and one test suffices. Over a ring, the test runs in each CRT
@@ -1861,47 +1880,6 @@
 	
 	
 		% 17 -------------------------------------------------------------------
-	\begin{frame}{Looking up a whole ring element}
-		\begin{slidepicture}{\paperref{2026/471}{Bootle, Guskind, Patranabis and Sotiraki, Asiacrypt 2026}}
-			\node[leftlabel,text=Muted] at (1.05,6.90)
-			{A lattice ring in CRT coordinates \(\qquad R=\mathbb Z_q[X]/(X^d+1)\simeq R_1\times R_2\)};
-			\node[lab,leftlabel] at (1.10,5.94) {Two table rows};
-			\node[lab,leftlabel] at (8.86,5.94) {A mixed pair};
-			\foreach \xx/\val/\yy/\bg/\fg in {
-				2.15/1/4.99/Ice/Teal,3.88/1/4.99/Ice/Teal,
-				2.15/2/3.84/Sky/Blue,3.88/2/3.84/Sky/Blue}{
-				\node[cell,minimum width=1.65cm,fill=\bg,draw=\fg,text=\fg]
-				at (\xx,\yy) {\(\val\)};
-			}
-			\node[cell,minimum width=1.65cm,fill=Ice,draw=Teal,text=Teal] at (9.66,4.44) {\(1\)};
-			\node[cell,minimum width=1.65cm,fill=Sky,draw=Blue,text=Blue] at (11.39,4.44) {\(2\)};
-			\node[anchor=west,smalltype,text=Clay] at (12.62,4.44) {absent from \(T\)};
-			\draw[edge,draw=Teal] (6.62,4.99) to[out=0,in=165] (8.71,4.66);
-			\draw[edge,draw=Blue,rounded corners=3pt]
-			(6.62,3.84)--(7.50,3.59)--(11.39,3.59)--(11.39,4.03);
-			\only<1|handout:0>{%
-				\node[leftlabel,smalltype,text=Muted] at (5.03,4.99) {row 1};
-				\node[leftlabel,smalltype,text=Muted] at (5.03,3.84) {row 2};
-			}
-			\only<2->{%
-				\node[leftlabel,smalltype,text=Teal] at (4.98,4.99) {tag \(\tau_1\)};
-				\node[leftlabel,smalltype,text=Blue] at (4.98,3.84) {tag \(\tau_2\)};
-				\draw[hair] (1.10,3.01)--(14.90,3.01);
-				\node[medium,text=Teal] at (8,2.28) {A common row tag binds the two coordinates.};
-				\node[smalltype] at (8,1.42) {Ring-LogUp handles arbitrary ring entries and supports batch verification of RAM updates.};
-			}
-		\end{slidepicture}
-		\note{3 minutes. Use parameters giving a two-factor CRT decomposition. The
-			actual table is (1,1),(2,2). The queries (1,2),(2,1) have the same multiset
-			as the table in each projection. The slide isolates the first mixed pair.
-			In Ring-LogUp, row tags come from a set whose distinct differences are units,
-			so each projected tag identifies a unique row. The claimed tag is itself
-			constrained. A common valid tag rules out mixing the coordinates of two rows.
-			Our paper, \emph{Lookup Arguments over Rings and Applications to
-				Batch-Verification of RAM Programs}, also gives Ring-Plookup.
-			The next slide gives the proving cost in the polynomial IOP model.}
-	\end{frame}
-	
 	% 18 -------------------------------------------------------------------
 	% Proposed (feedback): comparison table -------------------------------------------
 	\begin{frame}{Comparing post-quantum lookups}
@@ -1934,12 +1912,12 @@
 
 			\node[leftlabel,font=\sffamily\bfseries\deckfont{12}{14}] at (1.00,1.95) {Boolean lookups};
 			\node[leftlabel,smalltype,text=Muted] at (1.00,1.65) {Boolperm};
-			\node[leftlabel,smalltype,align=left] at (4.62,1.92) {\(k^{1+1/c}\,\mathrm{polylog}|\mathbb F|\)\\per lookup};
+			\node[leftlabel,smalltype,align=left] at (4.62,1.92) {None; indexer\\\(k^{1+1/c}\)};
 			\node[leftlabel,smalltype,align=left] at (8.01,1.92) {\(O((N+k)\,\mathrm{polylog}|\mathbb F|)\)};
 			\node[leftlabel,smalltype,align=left] at (11.68,1.92) {Binary field,\\code-based};
 
 			\node[smalltype,text=Muted] at (8.00,0.88)
-			{\(d\): ring degree. \(\lambda\): security parameter. \(\epsilon>0\) fixed. Rows use different units.};
+			{\(d\) ring degree; \(\lambda\) security parameter; \(\epsilon>0\), \(c\ge 5\) constants; \(k\) queries; \(N\) table size.};
 		\end{slidepicture}
 		\note{3 minutes. Read the table row by row, not column by column: each row is a
 			different construction with its own assumptions. The ring rows count operations
@@ -1947,7 +1925,7 @@
 			so the field-size overhead needs its own column before a fair comparison. The
 			Boolperm bounds come from the lookup theorem of the boolperm draft, which still
 			has open inline notes on its PCPP prover-size bound, so present them as a draft
-			result. The asymptotic entries are the ones already on the post-quantum slide.}
+			result. The asymptotic entries are the ones already on the post-quantum slide. The Boolean indexer depends on \(k\), not on the table size \(N\), because the index only encodes the lookup map from the \(k\) queries to the table rows. The table itself is committed online and is not preprocessed, so its size enters the prover cost \((N+k)\). The constant \(c\) is a tensor dimension of the code, and the theorem requires \(k^{1/c_1}=N^{1/c_2}\), so \(k\) and \(N\) are tied together by the construction.}
 	\end{frame}
 	
 	
@@ -1960,6 +1938,7 @@
 			\(\bullet\)\ Can a linear-time, code-based IOP replace the polynomial IOP for ring tables?\\[1.1ex]
 			\(\bullet\)\ Which lattice commitment gives the cheapest verifier for ring lookups?\\[1.1ex]
 			\(\bullet\)\ Is CRT swapping a feature or a bug for other ring-valued protocols?\\[1.1ex]
+			\(\bullet\)\ Where else can tagging help?\\[1.1ex]
 			
 			};
 		\end{slidepicture}
@@ -1969,34 +1948,25 @@
 			any of them.}
 	\end{frame}
 	
+	% Summary ----------------------------------------------------------------------
+	\begin{frame}{Summary}
+		\begin{slidepicture}{}
+			\node[anchor=north west,align=left,text width=13.6cm,text=Ink,font=\sffamily\deckfont{14}{17}] at (1.00,6.40) {%
+			\(\bullet\)\ Ring-LogUp: a lookup argument over lattice rings\\[1.2ex]
+			\(\bullet\)\ Arbitrary ring elements and unstructured tables\\[1.2ex]
+			\(\bullet\)\ A polynomial IOP with no table preprocessing\\[1.2ex]
+			\(\bullet\)\ Application: verifiable RAM over lattice rings
+			};
+					\node[font=\sffamily\bfseries\deckfont{20}{24}] at (8.00,2.00) {Questions?};
+		\end{slidepicture}
+		\note{1 minute. Ring-LogUp handles arbitrary ring elements and unstructured tables,
+			and needs no table preprocessing. It is applied to verifiable RAM.}
+	\end{frame}
 	
-	
-	% \section{Verifiable execution}
+% \section{Verifiable execution}
 	
 	% % 19 -------------------------------------------------------------------
-	% \begin{frame}{Can you spot the invalid execution?}
-		% 	\begin{slidepicture}{\paperref{2025/105}{Twist and Shout}\refgap\joltbook}
-			% 		\node[leftlabel,text=Muted] at (1.12,6.94)
-			% 		{Initially \(\quad x_1=13,\quad x_2=10,\quad x_4=A,\quad \mem[A]=6\)};
-			% 		\tracehead{Claimed result}
-			% 		\tracerow{5.28}{0x00}{xor x3, x1, x2}{\(x_3\gets 7\)}
-			% 		\tracerow{4.19}{0x04}{sw x3, 0(x4)}{\(\mem[A]\gets 7\)}
-			% 		\only<2|handout:0>{%
-				% 			\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\(x_5\gets 6\)}
-				% 		}
-			% 		\only<3->{%
-				% 			\fill[Peach] (1.04,2.67) rectangle (14.97,3.53);
-				% 			\tracerow{3.10}{0x08}{lw x5, 0(x4)}{\textcolor{Clay}{\(x_5\gets 6\)}}
-				% 			\draw[hair] (1.05,2.29)--(14.97,2.29);
-				% 			\node[medium,text=Clay] at (8,1.66) {The load must return 7, the latest value written to \(A\).};
-				% 		}
-			% 	\end{slidepicture}
-		% 	\note{3 minutes. Keep the load hidden while the audience checks the XOR and
-			% 		the store. Reveal the load, then pause. The initial value 6 really did occur
-			% 		at A, and the address is valid. The store changed the value to 7, so this
-			% 		load is inconsistent with the execution order. Ask which property would
-			% 		force the correct value before revealing the explanation.}
-		% \end{frame}
+	
 	
 	% % 20 -------------------------------------------------------------------
 	% \begin{frame}{Verifiable Execution: zkVM}
